@@ -1,4 +1,4 @@
-[15.12.2026 15:21] Эндж: <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -157,7 +157,7 @@
 
   .toast{
     position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%);
-[15.12.2026 15:21] Эндж: background:var(--panel); border:1px solid var(--gold); color:var(--gold);
+    background:var(--panel); border:1px solid var(--gold); color:var(--gold);
     padding:10px 16px; border-radius:12px; font-size:.85rem; z-index:30; opacity:0; transition:opacity .3s;
     pointer-events:none; max-width:90vw; text-align:center;
     backdrop-filter: blur(8px);
@@ -316,7 +316,7 @@
     },
     {
       id:'ice', name:'Ледяные гроты', resourceLabel:'ледяной эссенции', color:'#5ad1ff',
-[15.12.2026 15:21] Эндж: reserve: 2500000, unlockRatio: 0.7, floor: 0.15, baseClick: 10,
+      reserve: 2500000, unlockRatio: 0.7, floor: 0.15, baseClick: 10,
       theme: {
         bg: '#071422', bg2: '#0f304d', bg3: '#091d30',
         panel: 'rgba(14, 38, 62, 0.86)', border: '#24527a',
@@ -371,7 +371,7 @@
   // ---------- Theme & ambient particles ----------
   let appliedThemeId = null;
   function applyMineTheme(mine){
-    if(!mine  !mine.theme  appliedThemeId === mine.id) return;
+    if(!mine || !mine.theme || appliedThemeId === mine.id) return;
     appliedThemeId = mine.id;
     const t = mine.theme;
     const root = document.documentElement.style;
@@ -415,7 +415,7 @@
       p.style.height = size;
       p.style.left = (Math.random() * 100).toFixed(1) + '%';
       p.style.background = theme.particleColor;
-      p.style.boxShadow = 0 0 6px ${theme.particleColor};
+      p.style.boxShadow = `0 0 6px ${theme.particleColor}`;
       p.style.setProperty('--dur', (5 + Math.random() * 6).toFixed(1) + 's');
       p.style.setProperty('--delay', (-Math.random() * 8).toFixed(1) + 's');
       p.style.setProperty('--max-op', (0.35 + Math.random() * 0.4).toFixed(2));
@@ -500,7 +500,8 @@
   };
 
   let canSave = true;
-[15.12.2026 15:21] Эндж: // ---------- Persistence (Telegram CloudStorage + localStorage fallback) ----------
+
+  // ---------- Persistence (Telegram CloudStorage + localStorage fallback) ----------
   function getCloudStorage(){
     try{
       const tg = window.Telegram && window.Telegram.WebApp;
@@ -532,7 +533,7 @@
           try{ cloudParsed = JSON.parse(cloudRaw); }catch(e){}
         }
         const chosen = (cloudParsed && localParsed)
-          ? ((cloudParsed.totalEarned  0) >= (localParsed.totalEarned  0) ? cloudParsed : localParsed)
+          ? ((cloudParsed.totalEarned || 0) >= (localParsed.totalEarned || 0) ? cloudParsed : localParsed)
           : (cloudParsed || localParsed);
 
         if(chosen) state = Object.assign(state, chosen);
@@ -625,7 +626,7 @@
     shopTab.innerHTML = '';
     const header = document.createElement('div');
     header.className = 'mine-shop-header';
-    header.innerHTML = <span>Улучшения: <b>${mine.name}</b></span><span>Истощено: <b>${Math.floor(depletionRatio(mine)*100)}%</b></span>;
+    header.innerHTML = `<span>Улучшения: <b>${mine.name}</b></span><span>Истощено: <b>${Math.floor(depletionRatio(mine)*100)}%</b></span>`;
     shopTab.appendChild(header);
     mine.upgrades.forEach(u=>{
       const c = cost(u);
@@ -633,14 +634,14 @@
       const canAfford = state.mana >= c;
       const div = document.createElement('div');
       div.className = 'item' + (canAfford?'':' disabled');
-      div.innerHTML = 
+      div.innerHTML = `
         <div class="item-info">
           <div class="item-name">${u.emoji} ${u.name}</div>
           <div class="item-desc">${u.desc}</div>
           <div class="item-count">В наличии: ${owned}</div>
         </div>
         <button class="buy-btn" ${canAfford?'':'disabled'}>${fmt(c)} 💎</button>
-      ;
+      `;
       div.querySelector('.buy-btn').addEventListener('click', ()=>buy(u));
       shopTab.appendChild(div);
     });
@@ -656,8 +657,8 @@
       pill.style.setProperty('--mine-color', mine.color);
       const pct = Math.floor(depletionRatio(mine)*100);
       pill.innerHTML = unlocked
-        ? <span class="mine-name">${mine.name}</span><div class="deplete-bar"><i style="width:${pct}%"></i></div>
-        : <span class="mine-name">🔒 ???</span><span style="font-size:.7rem;">откроется позже</span>;
+        ? `<span class="mine-name">${mine.name}</span><div class="deplete-bar"><i style="width:${pct}%"></i></div>`
+        : `<span class="mine-name">🔒 ???</span><span style="font-size:.7rem;">откроется позже</span>`;
       if(unlocked){
         pill.addEventListener('click', ()=>{
           if(state.mineIndex === i) return;
@@ -677,7 +678,7 @@
       const done = !!state.unlockedAch[a.id];
       const div = document.createElement('div');
       div.className = 'ach' + (done?' done':'');
-      div.textContent = ${done?'✅':'🔒'} ${a.name} — ${a.desc};
+      div.textContent = `${done?'✅':'🔒'} ${a.name} — ${a.desc}`;
       achTab.appendChild(div);
     });
   }
@@ -690,7 +691,7 @@
     manaDisplay.textContent = fmt(state.mana);
     rateDisplay.textContent = fmt(autoRate());
     clickPowerDisplay.textContent = 'Сила клика: ' + fmt(clickPower());
-    if(mineStatusEl) mineStatusEl.textContent = Добываешь: ${mine.resourceLabel};
+    if(mineStatusEl) mineStatusEl.textContent = `Добываешь: ${mine.resourceLabel}`;
   }
 
   function updateShopButtons(){
@@ -748,7 +749,8 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(()=>t.classList.remove('show'), 2500);
   }
-[15.12.2026 15:21] Эндж: function spawnFloatText(x, y, text, isCrit){
+
+  function spawnFloatText(x, y, text, isCrit){
     const el = document.createElement('div');
     el.className = 'float-text' + (isCrit?' crit':'');
     el.textContent = text;
@@ -764,7 +766,7 @@
       if(isMineUnlocked(i) && !state.unlockedAch['mine_' + MINES[i].id]){
         state.unlockedAch['mine_' + MINES[i].id] = true;
         sfxReward();
-        showToast(🗺️ Открыта новая локация: ${MINES[i].name}!);
+        showToast(`🗺️ Открыта новая локация: ${MINES[i].name}!`);
       }
     }
   }
@@ -861,7 +863,7 @@
     if(!activeEvent) return;
     const banner = document.createElement('div');
     banner.className = 'event-banner';
-    banner.innerHTML = <span class="emoji">🎁</span><span class="txt">Появился <b>бонусный сундук</b>! Нажми, чтобы забрать награду.</span>;
+    banner.innerHTML = `<span class="emoji">🎁</span><span class="txt">Появился <b>бонусный сундук</b>! Нажми, чтобы забрать награду.</span>`;
     banner.addEventListener('click', claimEvent);
     eventSlot.appendChild(banner);
     activeEvent.timeout = setTimeout(()=>{
@@ -876,7 +878,7 @@
     state.eventsCaught++;
     sfxReward();
     triggerHaptic('heavy');
-    showToast(🎁 Сундук: +${fmt(activeEvent.reward)} маны);
+    showToast(`🎁 Сундук: +${fmt(activeEvent.reward)} маны`);
     activeEvent = null;
     renderEvent();
     checkAchievements();
@@ -917,7 +919,7 @@
     checkNewMineUnlocks();
     if(totalEarned > 0){
       const mins = Math.floor(cappedSec/60);
-      showToast(💤 Пока тебя не было (${mins} мин): +${fmt(totalEarned)} маны);
+      showToast(`💤 Пока тебя не было (${mins} мин): +${fmt(totalEarned)} маны`);
     }
   }
 
@@ -956,7 +958,7 @@
       const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
       if(tgUser && tgUser.id){
         playerId = String(tgUser.id);
-        playerName = tgUser.first_name  tgUser.username  ('Игрок ' + playerId.slice(-4));
+        playerName = tgUser.first_name || tgUser.username || ('Игрок ' + playerId.slice(-4));
         return;
       }
     }catch(e){}
@@ -988,7 +990,8 @@
       });
     }catch(e){}
   }
-[15.12.2026 15:21] Эндж: window.loadLeaderboard = function(){
+
+  window.loadLeaderboard = function(){
     if(!lbTab) return;
     if(!fbReady){
       lbTab.innerHTML = '<div class="lb-empty">Рейтинг недоступен офлайн</div>';
@@ -1034,7 +1037,7 @@
   };
 
   function renderReferralCard(){
-    const link = https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=${encodeURIComponent(playerId)};
+    const link = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=${encodeURIComponent(playerId)}`;
     const input = document.getElementById('refLinkInput');
     if(input) input.value = link;
 
@@ -1051,7 +1054,7 @@
 
     const shareBtn = document.getElementById('refShareBtn');
     if(shareBtn) shareBtn.onclick = ()=>{
-      const shareUrl = https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Присоединяйся к добыче кристаллов! 💎')};
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Присоединяйся к добыче кристаллов! 💎')}`;
       const tg = window.Telegram && window.Telegram.WebApp;
       if(tg && tg.openTelegramLink){ tg.openTelegramLink(shareUrl); }
       else{ window.open(shareUrl, '_blank'); }
@@ -1076,7 +1079,7 @@
         state.referralProcessed = true;
         save(true);
         gain(REFERRAL_BONUS, false);
-        showToast(Бонус за переход по ссылке друга: +${REFERRAL_BONUS} маны);
+        showToast(`Бонус за переход по ссылке друга: +${REFERRAL_BONUS} маны`);
         renderTop();
         db.ref('players/' + startParam + '/pendingBonus').transaction(cur => (cur||0) + REFERRAL_BONUS);
         db.ref('players/' + startParam + '/referralCount').transaction(cur => (cur||0) + 1);
@@ -1093,7 +1096,7 @@
         if(amount && amount > 0){
           gain(amount, false);
           sfxReward();
-          showToast(Друг перешёл по твоей ссылке! +${fmt(amount)} маны);
+          showToast(`Друг перешёл по твоей ссылке! +${fmt(amount)} маны`);
           renderTop();
           save(true);
           ref.set(0);
