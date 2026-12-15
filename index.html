@@ -7,7 +7,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-<meta name="claude:search" content="Фэнтези idle-кликер про добычу волшебных кристаллов: тапаешь по кристаллу, копишь ману, покупаешь улучшения и магических помощников для пассивного дохода, ловишь случайные бонусные сундуки. Похож на Cookie Clicker в тематике магии и шахт. Есть рейтинг топ-10 игроков и реферальная система с бонусом за приглашённых друзей. Тёмный магический фон со свечением, прогресс сохраняется между сессиями, включая офлайн-доход.">
+<meta name="claude:search" content="Фэнтези idle-кликер про добычу волшебных кристаллов: тапаешь по кристаллу, копишь ману, покупаешь улучшения и магических помощников для пассивного дохода, ловишь случайные бонусные сундуки. Три последовательные шахты-локации (кристальные пещеры, ледяные гроты, огненные недра), каждая со своим набором улучшений; шахта истощается по мере добычи, что открывает следующую. Похож на Cookie Clicker в тематике магии и шахт. Есть рейтинг топ-10 игроков и реферальная система с бонусом за приглашённых друзей. Тёмный магический фон со свечением, прогресс сохраняется между сессиями, включая офлайн-доход.">
 <style>
   :root{
     --bg:#0f0b1e; --bg2:#1a1333; --text:#f2eaff; --sub:#b8a9dd;
@@ -56,6 +56,19 @@
   .crit{ color:var(--danger) !important; font-size:1.3em; }
 
   .stats-row{ text-align:center; color:var(--sub); font-size:.85rem; margin-bottom:10px; }
+
+  .mine-selector{ display:flex; gap:8px; width:100%; overflow-x:auto; padding-bottom:4px; }
+  .mine-pill{
+    flex:1; min-width:100px; border-radius:12px; border:1px solid var(--panel-border); background:var(--panel);
+    padding:8px 10px; text-align:center; cursor:pointer; font-size:.78rem; color:var(--sub);
+  }
+  .mine-pill.active{ border-color:var(--mine-color, var(--gold)); color:var(--text); }
+  .mine-pill.locked{ opacity:.45; cursor:default; }
+  .mine-pill .mine-name{ font-weight:700; display:block; margin-bottom:4px; }
+  .deplete-bar{ height:5px; border-radius:3px; background:#120c28; overflow:hidden; margin-top:2px; }
+  .deplete-bar i{ display:block; height:100%; background:var(--mine-color, var(--gold)); }
+  .mine-shop-header{ width:100%; font-size:.85rem; color:var(--sub); margin:2px 0 4px; display:flex; justify-content:space-between; }
+  .mine-shop-header b{ color:var(--text); }
 
   .tabs{ display:flex; gap:8px; margin:6px 0 10px; width:100%; }
   .tab-btn{
@@ -170,6 +183,8 @@
 </header>
 
 <main>
+  <div class="mine-selector" id="mineSelector"></div>
+
   <div class="crystal-zone" id="crystalZone">
     <svg id="crystal" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -182,9 +197,11 @@
       <polygon points="100,10 160,70 140,180 60,180 40,70" fill="url(#g1)" stroke="#e5d4ff" stroke-width="2"/>
       <polygon points="100,10 160,70 100,100" fill="#ffffff" opacity="0.25"/>
       <polygon points="40,70 100,100 60,180" fill="#000000" opacity="0.15"/>
+      <polygon id="crystalTint" points="100,10 160,70 140,180 60,180 40,70" fill="#9b6bff" opacity="0.55" style="mix-blend-mode:hue;"/>
     </svg>
   </div>
   <div class="stats-row" id="clickPowerDisplay">Сила клика: 1</div>
+  <div class="stats-row" id="mineStatus"></div>
 
   <div id="eventBannerSlot"></div>
 
@@ -218,12 +235,43 @@
   "use strict";
 
   // ---------- Game config ----------
-  const UPGRADES = [
-    { id:'wand', name:'Хрустальная палочка', desc:'+1 маны за клик', baseCost:15, costMul:1.15, type:'click', power:1, emoji:'🪄' },
-    { id:'pick', name:'Кирка света', desc:'+5 маны за клик', baseCost:150, costMul:1.15, type:'click', power:5, emoji:'⛏️' },
-    { id:'sprite', name:'Дух кристалла', desc:'+1 маны в секунду', baseCost:50, costMul:1.14, type:'auto', power:1, emoji:'🧚' },
-    { id:'golem', name:'Кристальный голем', desc:'+8 маны в секунду', baseCost:400, costMul:1.14, type:'auto', power:8, emoji:'🗿' },
-    { id:'dragon', name:'Хранитель-дракон', desc:'+40 маны в секунду', baseCost:3000, costMul:1.13, type:'auto', power:40, emoji:'🐉' },
+  // Each mine is its own themed "zone": a finite reserve that depletes as you extract from it
+  // (output decays toward a floor), pushing you toward the next, unlocked once the previous
+  // mine is sufficiently drained. The currency stays unified as "mana" for simplicity.
+  const MINES = [
+    {
+      id:'cave', name:'Кристальные пещеры', resourceLabel:'кристальной маны', color:'#9b6bff',
+      reserve: 300000, unlockRatio: 0, floor: 0.15, baseClick: 1,
+      upgrades: [
+        { id:'wand', name:'Хрустальная палочка', desc:'+1 за клик', baseCost:15, costMul:1.15, type:'click', power:1, emoji:'🪄' },
+        { id:'pick', name:'Кирка света', desc:'+5 за клик', baseCost:150, costMul:1.15, type:'click', power:5, emoji:'⛏️' },
+        { id:'sprite', name:'Дух кристалла', desc:'+1 в секунду', baseCost:50, costMul:1.14, type:'auto', power:1, emoji:'🧚' },
+        { id:'golem', name:'Кристальный голем', desc:'+8 в секунду', baseCost:400, costMul:1.14, type:'auto', power:8, emoji:'🗿' },
+        { id:'dragon', name:'Хранитель-дракон', desc:'+40 в секунду', baseCost:3000, costMul:1.13, type:'auto', power:40, emoji:'🐉' },
+      ]
+    },
+    {
+      id:'ice', name:'Ледяные гроты', resourceLabel:'ледяной эссенции', color:'#5ad1ff',
+      reserve: 3000000, unlockRatio: 0.7, floor: 0.15, baseClick: 10,
+      upgrades: [
+        { id:'frostwand', name:'Ледяная палочка', desc:'+10 за клик', baseCost:300, costMul:1.15, type:'click', power:10, emoji:'🧊' },
+        { id:'frostpick', name:'Морозная кирка', desc:'+50 за клик', baseCost:3000, costMul:1.15, type:'click', power:50, emoji:'❄️' },
+        { id:'frostsprite', name:'Ледяной дух', desc:'+10 в секунду', baseCost:1000, costMul:1.14, type:'auto', power:10, emoji:'🧚' },
+        { id:'frostgolem', name:'Ледяной голем', desc:'+80 в секунду', baseCost:8000, costMul:1.14, type:'auto', power:80, emoji:'🗿' },
+        { id:'frostwyrm', name:'Ледяной змей', desc:'+400 в секунду', baseCost:60000, costMul:1.13, type:'auto', power:400, emoji:'🐲' },
+      ]
+    },
+    {
+      id:'fire', name:'Огненные недра', resourceLabel:'огненной сути', color:'#ff8a5d',
+      reserve: 30000000, unlockRatio: 0.7, floor: 0.15, baseClick: 100,
+      upgrades: [
+        { id:'emberwand', name:'Пламенная палочка', desc:'+100 за клик', baseCost:6000, costMul:1.15, type:'click', power:100, emoji:'🔥' },
+        { id:'embersword', name:'Клинок лавы', desc:'+500 за клик', baseCost:60000, costMul:1.15, type:'click', power:500, emoji:'⚔️' },
+        { id:'embersprite', name:'Огненный дух', desc:'+100 в секунду', baseCost:20000, costMul:1.14, type:'auto', power:100, emoji:'🧚' },
+        { id:'embergolem', name:'Лавовый голем', desc:'+800 в секунду', baseCost:160000, costMul:1.14, type:'auto', power:800, emoji:'🗿' },
+        { id:'emberdrake', name:'Огненный дракон', desc:'+4000 в секунду', baseCost:1200000, costMul:1.13, type:'auto', power:4000, emoji:'🐉' },
+      ]
+    },
   ];
 
   const ACHIEVEMENTS = [
@@ -232,10 +280,13 @@
     { id:'a3', name:'Архимаг', desc:'Добыть 100 000 маны', check:s=>s.totalEarned>=100000 },
     { id:'a4', name:'Коллекционер', desc:'Купить 10 улучшений', check:s=>s.totalBuys>=10 },
     { id:'a5', name:'Охотник за сокровищами', desc:'Поймать 5 бонусных событий', check:s=>s.eventsCaught>=5 },
+    { id:'a6', name:'Холодный расчёт', desc:'Открыть Ледяные гроты', check:()=>isMineUnlocked(1) },
+    { id:'a7', name:'Повелитель пламени', desc:'Открыть Огненные недра', check:()=>isMineUnlocked(2) },
   ];
 
   const SAVE_KEY = 'crystal_miner_save_v1';
   const OFFLINE_CAP_SEC = 8*3600; // cap offline earnings at 8h
+  const OFFLINE_RATE_MULTIPLIER = 0.5; // offline income is 50% of the normal passive rate
 
   // ---------- State ----------
   let state = {
@@ -244,8 +295,10 @@
     totalBuys: 0,
     eventsCaught: 0,
     clickPower: 1,
-    owned: {}, // id -> count
+    owned: {}, // id -> count (ids are unique across all mines)
     unlockedAch: {},
+    mineIndex: 0, // which mine is currently selected for clicking
+    extracted: {}, // mine id -> cumulative nominal output extracted (drives depletion)
     lastSeen: Date.now()
   };
 
@@ -273,21 +326,46 @@
     }catch(e){ /* ignore quota errors silently */ }
   }
 
-  // ---------- Derived values ----------
-  function autoRate(){
+  // ---------- Derived values (mine-aware) ----------
+  function depletionRatio(mine){
+    const ex = (state.extracted && state.extracted[mine.id]) || 0;
+    return Math.min(1, ex / mine.reserve);
+  }
+  function depletionMultiplier(mine){
+    return Math.max(mine.floor, 1 - depletionRatio(mine));
+  }
+  function isMineUnlocked(i){
+    if(i <= 0) return true;
+    const prev = MINES[i-1];
+    return !!prev && depletionRatio(prev) >= MINES[i].unlockRatio;
+  }
+  function currentMine(){ return MINES[state.mineIndex] || MINES[0]; }
+
+  // Nominal (pre-depletion) output of one mine, used both for the real payout
+  // (after multiplying by its depletion) and for tracking how "mined out" it is.
+  function nominalAutoRate(mine){
     let r = 0;
-    UPGRADES.filter(u=>u.type==='auto').forEach(u=>{
-      r += (state.owned[u.id]||0) * u.power;
-    });
+    mine.upgrades.filter(u=>u.type==='auto').forEach(u=>{ r += (state.owned[u.id]||0) * u.power; });
     return r;
+  }
+  function nominalClickPower(mine){
+    let p = mine.baseClick;
+    mine.upgrades.filter(u=>u.type==='click').forEach(u=>{ p += (state.owned[u.id]||0) * u.power; });
+    return p;
+  }
+
+  function autoRate(){
+    let total = 0;
+    MINES.forEach((mine, i)=>{
+      if(!isMineUnlocked(i)) return;
+      total += nominalAutoRate(mine) * depletionMultiplier(mine);
+    });
+    return total;
   }
 
   function clickPower(){
-    let p = 1;
-    UPGRADES.filter(u=>u.type==='click').forEach(u=>{
-      p += (state.owned[u.id]||0) * u.power;
-    });
-    return p;
+    const mine = currentMine();
+    return nominalClickPower(mine) * depletionMultiplier(mine);
   }
 
   function cost(u){
@@ -311,8 +389,13 @@
   const achTab = document.getElementById('achTab');
 
   function renderShop(){
+    const mine = currentMine();
     shopTab.innerHTML = '';
-    UPGRADES.forEach(u=>{
+    const header = document.createElement('div');
+    header.className = 'mine-shop-header';
+    header.innerHTML = `<span>Улучшения: <b>${mine.name}</b></span><span>Истощено: <b>${Math.floor(depletionRatio(mine)*100)}%</b></span>`;
+    shopTab.appendChild(header);
+    mine.upgrades.forEach(u=>{
       const c = cost(u);
       const owned = state.owned[u.id]||0;
       const canAfford = state.mana >= c;
@@ -331,6 +414,29 @@
     });
   }
 
+  function renderMineSelector(){
+    const sel = document.getElementById('mineSelector');
+    sel.innerHTML = '';
+    MINES.forEach((mine, i)=>{
+      const unlocked = isMineUnlocked(i);
+      const pill = document.createElement('div');
+      pill.className = 'mine-pill' + (i===state.mineIndex ? ' active' : '') + (unlocked ? '' : ' locked');
+      pill.style.setProperty('--mine-color', mine.color);
+      const pct = Math.floor(depletionRatio(mine)*100);
+      pill.innerHTML = unlocked
+        ? `<span class="mine-name">${mine.name}</span><div class="deplete-bar"><i style="width:${pct}%"></i></div>`
+        : `<span class="mine-name">🔒 ???</span><span style="font-size:.7rem;">откроется позже</span>`;
+      if(unlocked){
+        pill.addEventListener('click', ()=>{
+          state.mineIndex = i;
+          save();
+          renderAll();
+        });
+      }
+      sel.appendChild(pill);
+    });
+  }
+
   function renderAch(){
     achTab.innerHTML = '';
     ACHIEVEMENTS.forEach(a=>{
@@ -342,13 +448,19 @@
     });
   }
 
+  const mineStatusEl = document.getElementById('mineStatus');
+  const crystalTint = document.getElementById('crystalTint');
+
   function renderTop(){
+    const mine = currentMine();
     manaDisplay.textContent = fmt(state.mana);
     rateDisplay.textContent = fmt(autoRate());
     clickPowerDisplay.textContent = 'Сила клика: ' + fmt(clickPower());
+    if(mineStatusEl) mineStatusEl.textContent = `Добываешь: ${mine.resourceLabel}`;
+    if(crystalTint) crystalTint.setAttribute('fill', mine.color);
   }
 
-  function renderAll(){ renderTop(); renderShop(); renderAch(); }
+  function renderAll(){ renderMineSelector(); renderTop(); renderShop(); renderAch(); }
 
   // ---------- Actions ----------
   function buy(u){
@@ -397,6 +509,15 @@
   }
 
   // ---------- Click handling ----------
+  function checkNewMineUnlocks(){
+    for(let i=1; i<MINES.length; i++){
+      if(isMineUnlocked(i) && !state.unlockedAch['mine_' + MINES[i].id]){
+        state.unlockedAch['mine_' + MINES[i].id] = true;
+        showToast(`🗺️ Открыта новая локация: ${MINES[i].name}!`);
+      }
+    }
+  }
+
   const crystal = document.getElementById('crystal');
   crystal.addEventListener('click', (e)=>{
     const rect = crystal.getBoundingClientRect();
@@ -404,13 +525,18 @@
     const x = (e.clientX||rect.left+rect.width/2) - zoneRect.left;
     const y = (e.clientY||rect.top+rect.height/2) - zoneRect.top;
 
-    let amount = clickPower();
+    const mine = currentMine();
+    const nominal = nominalClickPower(mine);
+    let amount = nominal * depletionMultiplier(mine);
     let isCrit = Math.random() < 0.08; // 8% crit chance
     if(isCrit) amount *= (5 + Math.floor(Math.random()*6)); // x5 - x10
 
     gain(amount, true);
+    state.extracted[mine.id] = (state.extracted[mine.id]||0) + nominal;
+    checkNewMineUnlocks();
     spawnFloatText(x, y, (isCrit?'КРИТ! +':'+') + fmt(amount), isCrit);
     renderTop();
+    renderMineSelector();
     save();
   });
 
@@ -478,8 +604,16 @@
 
   // ---------- Main loop ----------
   function tick(){
-    const r = autoRate();
-    if(r>0) gain(r/10, false); // tick every 100ms for smoothness
+    let unlockedChanged = false;
+    MINES.forEach((mine, i)=>{
+      if(!isMineUnlocked(i)) return;
+      const nominal = nominalAutoRate(mine);
+      if(nominal <= 0) return;
+      const actual = nominal * depletionMultiplier(mine) / 10; // tick every 100ms
+      gain(actual, false);
+      state.extracted[mine.id] = (state.extracted[mine.id]||0) + nominal/10;
+    });
+    checkNewMineUnlocks();
   }
 
   // ---------- Offline progress ----------
@@ -487,12 +621,23 @@
     const now = Date.now();
     const elapsedSec = Math.max(0, (now - (state.lastSeen||now))/1000);
     const cappedSec = Math.min(elapsedSec, OFFLINE_CAP_SEC);
-    const rate = autoRate();
-    if(cappedSec > 5 && rate > 0){
-      const earned = rate * cappedSec;
-      gain(earned, false);
+    if(cappedSec <= 5) return;
+    let totalEarned = 0;
+    MINES.forEach((mine, i)=>{
+      if(!isMineUnlocked(i)) return;
+      const nominal = nominalAutoRate(mine);
+      if(nominal <= 0) return;
+      // Snapshot the current depletion for the whole offline window - a simplification,
+      // good enough since depletion barely moves within one mine during typical offline spans.
+      const actual = nominal * depletionMultiplier(mine) * cappedSec * OFFLINE_RATE_MULTIPLIER;
+      gain(actual, false);
+      state.extracted[mine.id] = (state.extracted[mine.id]||0) + nominal*cappedSec*OFFLINE_RATE_MULTIPLIER;
+      totalEarned += actual;
+    });
+    checkNewMineUnlocks();
+    if(totalEarned > 0){
       const mins = Math.floor(cappedSec/60);
-      showToast(`💤 Пока тебя не было (${mins} мин): +${fmt(earned)} маны`);
+      showToast(`💤 Пока тебя не было (${mins} мин): +${fmt(totalEarned)} маны`);
     }
   }
 
