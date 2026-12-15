@@ -12,8 +12,8 @@
     --bg:#0f0b1e; --bg2:#1a1333; --bg3:#120d26;
     --text:#f2eaff; --sub:#b8a9dd;
     --accent:#9b6bff; --accent2:#5ad1ff; --gold:#ffd166;
-    --panel:rgba(30, 22, 64, 0.86); --panel-border:#3a2a66; --danger:#ff5d7a;
-    --glow:rgba(155, 107, 255, 0.65);
+    --panel:rgba(30, 22, 64, 0.88); --panel-border:#3a2a66; --danger:#ff5d7a;
+    --glow:rgba(155, 107, 255, 0.75);
     color-scheme: dark;
     box-sizing:border-box;
     padding-top: env(safe-area-inset-top, 0px);
@@ -24,7 +24,7 @@
   body{
     margin:0; height:100%;
     background:
-      radial-gradient(circle at 50% 18%, var(--bg2), transparent 62%),
+      radial-gradient(circle at 50% 24%, var(--bg2), transparent 60%),
       radial-gradient(circle at 50% 100%, var(--bg3), var(--bg) 75%);
     background-color: var(--bg);
     color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
@@ -48,52 +48,78 @@
   }
 
   header{
-    position:sticky; top:env(safe-area-inset-top,0px); z-index:5;
-    padding:12px 16px 8px; text-align:center;
-    background:linear-gradient(180deg, var(--bg) 75%, transparent);
+    position:sticky; top:env(safe-area-inset-top,0px); z-index:15;
+    padding:10px 12px 8px; text-align:center;
+    background:linear-gradient(180deg, var(--bg) 78%, transparent);
+    width:100%;
   }
-  .header-top{ position:relative; display:flex; align-items:center; justify-content:center; gap:8px; }
-  h1{ margin:0; font-size:1.22rem; letter-spacing:.4px; color:var(--gold); text-shadow:0 0 12px rgba(255,209,102,.5); }
+  .header-top{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:5px; max-width:480px; margin:0 auto; width:100%;
+  }
+  .header-actions{ display:flex; align-items:center; gap:5px; flex-shrink:0; }
+  h1{
+    margin:0; font-size:1.02rem; letter-spacing:.2px; color:var(--gold);
+    text-shadow:0 0 12px rgba(255,209,102,.5);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; text-align:center;
+  }
   .icon-btn{
-    position:absolute; top:50%; transform:translateY(-50%);
-    background:var(--panel); border:1px solid var(--panel-border); color:var(--text);
-    border-radius:10px; height:32px; padding:0 9px; font-size:.82rem; font-weight:700; cursor:pointer;
-    display:flex; align-items:center; justify-content:center; gap:4px;
-    backdrop-filter: blur(6px);
+    flex-shrink:0;
+    background:var(--bg2); border:1px solid var(--panel-border); color:var(--text);
+    border-radius:10px; height:32px; padding:0 8px; font-size:.8rem; font-weight:700; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:3px;
   }
-  .icon-btn.left{ left:0; color:var(--gold); border-color:rgba(255,209,102,.45); }
-  .icon-btn.left.pulse{ animation: pulse 1.4s infinite; }
-  .icon-btn.right{ right:0; width:34px; padding:0; font-size:1rem; }
+  .icon-btn.gold{ color:var(--gold); border-color:rgba(255,209,102,.45); }
+  .icon-btn.pulse{ animation: pulse 1.4s infinite; }
+  .icon-btn.sq{ width:32px; padding:0; font-size:.98rem; }
 
-  .resource-bar{ display:flex; justify-content:center; gap:14px; margin-top:7px; font-size:.9rem; flex-wrap:wrap; }
+  .resource-bar{
+    display:flex; justify-content:center; gap:11px; margin-top:6px;
+    font-size:.84rem; flex-wrap:wrap; align-items:center;
+  }
   .resource-bar b{ color:var(--accent2); }
   .shards-pill{ color:var(--gold) !important; }
+  .boost-pill{
+    background:linear-gradient(135deg, #ff6b3d, #ffd166);
+    color:#1a1333; font-weight:800; font-size:.76rem;
+    padding:2px 8px; border-radius:8px;
+    box-shadow:0 0 10px rgba(255, 209, 102, 0.5);
+    animation: pulse 1.6s infinite;
+  }
 
-  main{ position:relative; z-index:1; flex:1; display:flex; flex-direction:column; align-items:center; padding:8px 16px 24px; max-width:480px; margin:0 auto; width:100%; }
+  main{
+    position:relative; z-index:2; flex:1; display:flex; flex-direction:column;
+    align-items:center; padding:6px 14px 24px; max-width:480px; margin:0 auto; width:100%;
+  }
 
-  .crystal-zone{ position:relative; width:210px; height:210px; margin:6px auto 2px; display:flex; align-items:center; justify-content:center; touch-action:none; }
+  .crystal-zone{
+    position:relative; z-index:3;
+    width:210px; height:210px; margin:6px auto 2px;
+    display:flex; align-items:center; justify-content:center; touch-action:none;
+  }
   .crystal-aura{
-    position:absolute; width:185px; height:185px; border-radius:50%;
-    background:radial-gradient(circle, var(--glow) 0%, transparent 70%);
-    opacity:0.45; pointer-events:none;
+    position:absolute; z-index:1; width:190px; height:190px; border-radius:50%;
+    background:radial-gradient(circle, var(--glow) 0%, transparent 68%);
+    opacity:0.65; pointer-events:none;
     animation: auraPulse 3.2s ease-in-out infinite;
     transition: background 0.6s ease;
   }
   @keyframes auraPulse{
-    0%,100%{ transform:scale(0.95); opacity:0.38; }
-    50%{ transform:scale(1.08); opacity:0.62; }
+    0%,100%{ transform:scale(0.95); opacity:0.5; }
+    50%{ transform:scale(1.08); opacity:0.8; }
   }
   #crystal{
-    position:relative; z-index:1;
-    width:156px; height:156px; cursor:pointer;
-    filter:drop-shadow(0 0 25px var(--glow));
+    position:relative; z-index:4;
+    width:158px; height:158px; cursor:pointer;
+    filter:drop-shadow(0 0 22px var(--glow));
     transition: transform .07s ease, filter .6s ease;
     touch-action: none;
+    display:block;
   }
   #crystal.pressed{ transform:scale(.91); }
   .float-text{
-    position:absolute; z-index:2; pointer-events:none; font-weight:700; color:var(--gold);
-    text-shadow:0 0 6px rgba(0,0,0,.75);
+    position:absolute; z-index:6; pointer-events:none; font-weight:700; color:var(--gold);
+    text-shadow:0 0 6px rgba(0,0,0,.85);
     animation: floatUp 0.85s ease-out forwards;
     white-space:nowrap;
   }
@@ -111,7 +137,6 @@
     flex:0 0 auto; min-width:112px; border-radius:12px; border:1px solid var(--panel-border); background:var(--panel);
     padding:7px 10px; text-align:center; cursor:pointer; font-size:.76rem; color:var(--sub);
     transition: border-color .25s, background-color .4s;
-    backdrop-filter: blur(6px);
   }
   .mine-pill.active{ border-color:var(--mine-color, var(--gold)); color:var(--text); box-shadow:0 0 12px rgba(0,0,0,.35); }
   .mine-pill.locked{ opacity:.45; cursor:default; }
@@ -124,8 +149,7 @@
   .tabs{ display:flex; gap:6px; margin:8px 0 10px; width:100%; }
   .tab-btn{
     flex:1; padding:8px 4px; border-radius:10px; border:1px solid var(--panel-border);
-    background:var(--panel); color:var(--sub); font-size:.8rem; cursor:pointer; font-weight:600;
-    backdrop-filter: blur(6px);
+    background:var(--panel); color:var(--sub); font-size:.78rem; cursor:pointer; font-weight:600;
     transition: background-color .25s, border-color .25s;
   }
   .tab-btn.active{ background:var(--accent); color:#fff; border-color:var(--accent); }
@@ -134,7 +158,6 @@
   .item{
     display:flex; align-items:center; justify-content:space-between; gap:10px;
     background:var(--panel); border:1px solid var(--panel-border); border-radius:14px; padding:11px 13px;
-    backdrop-filter: blur(6px);
     transition: background-color .4s, border-color .4s;
   }
   .item.disabled{ opacity:.55; }
@@ -152,9 +175,8 @@
   .buy-btn:active:not(:disabled){ transform:scale(.96); }
   .buy-btn:disabled{ background:rgba(255,255,255,.08); color:var(--sub); cursor:default; }
 
-  /* Карточка Перерождения */
   .prestige-card{
-    background:linear-gradient(145deg, rgba(65,32,102,.9), rgba(30,18,56,.92));
+    background:linear-gradient(145deg, rgba(65,32,102,.92), rgba(30,18,56,.95));
     border:1px solid var(--gold); border-radius:16px; padding:14px;
     text-align:center; margin-bottom:4px;
   }
@@ -162,8 +184,12 @@
   .prestige-card p{ margin:0 0 10px; font-size:.8rem; color:var(--sub); line-height:1.4; }
   .prestige-gain{ font-size:1.1rem; font-weight:800; color:var(--gold); margin-bottom:10px; }
   .prestige-btn{
-    width:100%; border:none; border-radius:12px; padding:11px; font-weight:800; font-size:.9rem;
+    width:100%; border:none; border-radius:12px; padding:12px; font-weight:800; font-size:.9rem;
     background:linear-gradient(135deg, var(--gold), #ff9f4d); color:#1a1333; cursor:pointer;
+  }
+  .prestige-btn.secondary{
+    margin-top:8px;
+    background:linear-gradient(135deg, var(--accent), #6a3ff0); color:#fff;
   }
   .prestige-btn:disabled{ background:rgba(255,255,255,.1); color:var(--sub); cursor:default; }
 
@@ -172,7 +198,7 @@
     background:linear-gradient(135deg, #3a2066, #5a2a8a); border:1px solid var(--gold);
     display:flex; align-items:center; gap:10px; animation:pulse 1.4s infinite;
   }
-  @keyframes pulse{ 0%,100%{ box-shadow:0 0 0px var(--gold);} 50%{ box-shadow:0 0 16px var(--gold);} }
+  @keyframes pulse{ 0%,100%{ box-shadow:0 0 0px var(--gold);} 50%{ box-shadow:0 0 14px var(--gold);} }
   .event-banner .emoji{ font-size:1.5rem; }
   .event-banner .txt{ font-size:.83rem; }
   .event-banner .txt b{ color:var(--gold); }
@@ -180,18 +206,17 @@
   .toast{
     position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%);
     background:var(--panel); border:1px solid var(--gold); color:var(--gold);
-    padding:10px 16px; border-radius:12px; font-size:.84rem; z-index:40; opacity:0; transition:opacity .3s;
+    padding:10px 16px; border-radius:12px; font-size:.84rem; z-index:60; opacity:0; transition:opacity .3s;
     pointer-events:none; max-width:90vw; text-align:center;
-    backdrop-filter: blur(8px);
   }
   .toast.show{ opacity:1; }
 
   .achievements{ width:100%; display:flex; flex-direction:column; gap:8px; }
-  .ach{ background:var(--panel); border:1px solid var(--panel-border); border-radius:12px; padding:10px 12px; font-size:.83rem; display:flex; justify-content:space-between; backdrop-filter: blur(6px); }
+  .ach{ background:var(--panel); border:1px solid var(--panel-border); border-radius:12px; padding:10px 12px; font-size:.83rem; display:flex; justify-content:space-between; }
   .ach.done{ border-color:var(--gold); color:var(--gold); }
 
   .lb-list{ width:100%; display:flex; flex-direction:column; gap:8px; }
-  .lb-row{ display:flex; align-items:center; gap:10px; background:var(--panel); border:1px solid var(--panel-border); border-radius:12px; padding:9px 14px; font-size:.86rem; backdrop-filter: blur(6px); }
+  .lb-row{ display:flex; align-items:center; gap:10px; background:var(--panel); border:1px solid var(--panel-border); border-radius:12px; padding:9px 14px; font-size:.86rem; }
   .lb-row.me{ border-color:var(--gold); background:rgba(255,209,102,.1); }
   .lb-rank{ width:24px; font-weight:700; color:var(--accent2); }
   .lb-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -200,7 +225,7 @@
   .lb-empty{ color:var(--sub); font-size:.85rem; text-align:center; padding:20px 0; }
 
   .ref-box{ width:100%; display:flex; flex-direction:column; gap:12px; }
-  .ref-card{ background:var(--panel); border:1px solid var(--panel-border); border-radius:14px; padding:14px; backdrop-filter: blur(6px); }
+  .ref-card{ background:var(--panel); border:1px solid var(--panel-border); border-radius:14px; padding:14px; }
   .ref-card p{ margin:0 0 10px; font-size:.84rem; color:var(--sub); line-height:1.4; }
   .ref-link-row{ display:flex; gap:8px; }
   .ref-link-row input{
@@ -216,19 +241,26 @@
   .ref-stat{ display:flex; justify-content:space-between; font-size:.85rem; color:var(--sub); margin-top:10px; }
   .ref-stat b{ color:var(--gold); }
 
-  /* Модальное окно ежедневных наград */
+  /* Модалки */
   .modal-backdrop{
-    position:fixed; inset:0; z-index:45; background:rgba(8,5,18,.8);
-    display:none; align-items:center; justify-content:center; padding:20px;
-    backdrop-filter: blur(6px);
+    position:fixed; inset:0; z-index:45; background:rgba(8,5,18,.86);
+    display:none; align-items:center; justify-content:center; padding:16px;
   }
   .modal-backdrop.open{ display:flex; }
   .modal-card{
+    position:relative;
     width:100%; max-width:380px; background:var(--bg2); border:1px solid var(--gold);
     border-radius:18px; padding:18px; text-align:center;
+    box-shadow:0 12px 35px rgba(0,0,0,.65);
+  }
+  .modal-close{
+    position:absolute; top:10px; right:10px;
+    width:28px; height:28px; border-radius:8px;
+    background:rgba(255,255,255,.08); border:1px solid var(--panel-border);
+    color:var(--sub); font-size:.9rem; cursor:pointer;
   }
   .modal-card h3{ margin:0 0 6px; color:var(--gold); font-size:1.15rem; }
-  .modal-card p{ margin:0 0 14px; color:var(--sub); font-size:.83rem; }
+  .modal-card p{ margin:0 0 12px; color:var(--sub); font-size:.82rem; line-height:1.35; }
   .streak-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-bottom:14px; }
   .streak-day{
     background:rgba(0,0,0,.35); border:1px solid var(--panel-border); border-radius:10px;
@@ -239,13 +271,41 @@
   .streak-day.day7{ grid-column: span 2; }
   .streak-day b{ display:block; font-size:.82rem; margin-top:3px; }
 
+  /* Колесо Фортуны */
+  .wheel-wrap{
+    position:relative; width:246px; height:246px; margin:6px auto 14px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .wheel-pointer{
+    position:absolute; top:-8px; left:50%; transform:translateX(-50%); z-index:5;
+    width:0; height:0;
+    border-left:12px solid transparent;
+    border-right:12px solid transparent;
+    border-top:22px solid var(--gold);
+    filter:drop-shadow(0 2px 5px rgba(0,0,0,.8));
+  }
+  #wheelCanvas{
+    width:236px; height:236px; border-radius:50%;
+    border:4px solid var(--gold);
+    box-shadow:0 0 24px rgba(255, 209, 102, 0.35);
+    transition: transform 4.2s cubic-bezier(0.14, 0.85, 0.22, 1);
+  }
+  .wheel-center-cap{
+    position:absolute; width:42px; height:42px; border-radius:50%;
+    background:radial-gradient(circle, #ffe599, #ff9f4d);
+    border:3px solid #1a1333; z-index:4;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.1rem; box-shadow:0 0 10px rgba(0,0,0,.6);
+  }
+  .wheel-timer{ font-size:.8rem; color:var(--accent2); margin-bottom:8px; font-weight:600; }
+
   .splash{
     position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:18px; background:radial-gradient(circle at 50% 30%, #1a1333, #0f0b1e 75%); padding:24px; text-align:center;
+    gap:18px; background:radial-gradient(circle at 50% 30%, #231647, #0f0b1e 75%); padding:24px; text-align:center;
     transition:opacity .35s ease;
   }
   .splash.hidden{ opacity:0; pointer-events:none; }
-  .splash svg{ width:140px; height:140px; filter:drop-shadow(0 0 25px rgba(155,107,255,.65)); }
+  .splash svg{ width:140px; height:140px; filter:drop-shadow(0 0 25px rgba(155,107,255,.75)); }
   .splash h2{ margin:0; font-size:1.6rem; color:var(--gold); text-shadow:0 0 14px rgba(255,209,102,.4); }
   .splash p{ margin:0; max-width:300px; color:var(--sub); font-size:.9rem; line-height:1.4; }
   .start-btn{
@@ -261,16 +321,12 @@
 
 <div class="splash" id="splashScreen">
   <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <defs>
-      <linearGradient id="gSplash" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#c9a6ff"/>
-        <stop offset="60%" stop-color="#9b6bff"/>
-        <stop offset="100%" stop-color="#5a2a8a"/>
-      </linearGradient>
-    </defs>
-    <polygon points="100,10 160,70 140,180 60,180 40,70" fill="url(#gSplash)" stroke="#e5d4ff" stroke-width="2"/>
-    <polygon points="100,10 160,70 100,100" fill="#ffffff" opacity="0.25"/>
-    <polygon points="40,70 100,100 60,180" fill="#000000" opacity="0.15"/>
+    <polygon points="100,10 160,70 140,180 60,180 40,70" fill="#9b6bff" stroke="#e5d4ff" stroke-width="3"/>
+    <polygon points="100,10 160,70 100,100" fill="#d4b8ff"/>
+    <polygon points="100,10 40,70 100,100" fill="#b48cff"/>
+    <polygon points="160,70 140,180 100,100" fill="#7c4dff"/>
+    <polygon points="40,70 60,180 100,100" fill="#5a2a8a"/>
+    <polygon points="60,180 140,180 100,100" fill="#6a38b8"/>
   </svg>
   <h2>Хранитель Кристаллов</h2>
   <p>Исследуй 5 магических глубин, собирай Осколки Вечности и покоряй вершину рейтинга</p>
@@ -279,14 +335,20 @@
 
 <header>
   <div class="header-top">
-    <button class="icon-btn left" id="dailyBtn">🔥 <span id="streakBadge">1</span>д</button>
-    <h1>💎 Хранитель Кристаллов</h1>
-    <button class="icon-btn right" id="soundToggleBtn" aria-label="Звук">🔊</button>
+    <div class="header-actions">
+      <button class="icon-btn gold" id="dailyBtn">🔥 <span id="streakBadge">1</span>д</button>
+      <button class="icon-btn sq gold" id="wheelBtn" aria-label="Колесо Фортуны">🎡</button>
+    </div>
+    <h1>Хранитель Кристаллов</h1>
+    <div class="header-actions">
+      <button class="icon-btn sq" id="soundToggleBtn" aria-label="Звук">🔊</button>
+    </div>
   </div>
   <div class="resource-bar">
     <div>Мана: <b id="manaDisplay">0</b></div>
     <div>В сек: <b id="rateDisplay">0</b></div>
     <div>Осколки: <b class="shards-pill" id="shardsDisplay">0 ✨</b></div>
+    <span class="boost-pill" id="activeBoostPill" style="display:none;">⚡ ×2 (00:00)</span>
   </div>
 </header>
 
@@ -296,16 +358,13 @@
   <div class="crystal-zone" id="crystalZone">
     <div class="crystal-aura"></div>
     <svg id="crystal" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
-          <stop id="cStop1" offset="0%" stop-color="#c9a6ff"/>
-          <stop id="cStop2" offset="60%" stop-color="#9b6bff"/>
-          <stop id="cStop3" offset="100%" stop-color="#5a2a8a"/>
-        </linearGradient>
-      </defs>
-      <polygon points="100,10 160,70 140,180 60,180 40,70" fill="url(#g1)" stroke="#e5d4ff" stroke-width="2" id="crystalStroke"/>
-      <polygon points="100,10 160,70 100,100" fill="#ffffff" opacity="0.28"/>
-      <polygon points="40,70 100,100 60,180" fill="#000000" opacity="0.16"/>
+      <polygon id="cBase" points="100,10 160,70 140,180 60,180 40,70" fill="#9b6bff" stroke="#e5d4ff" stroke-width="3" stroke-linejoin="round"/>
+      <polygon id="cTopRight" points="100,10 160,70 100,100" fill="#d4b8ff"/>
+      <polygon id="cTopLeft" points="100,10 40,70 100,100" fill="#b48cff"/>
+      <polygon id="cMidRight" points="160,70 140,180 100,100" fill="#7c4dff"/>
+      <polygon id="cMidLeft" points="40,70 60,180 100,100" fill="#5a2a8a"/>
+      <polygon id="cBottom" points="60,180 140,180 100,100" fill="#6a38b8"/>
+      <polyline points="40,70 100,100 160,70 M100,10 100,100 M60,180 100,100 140,180" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
     </svg>
   </div>
   <div class="stats-row" id="clickPowerDisplay">Сила клика: 1</div>
@@ -341,10 +400,28 @@
 <!-- Модалка ежедневного бонуса -->
 <div class="modal-backdrop" id="dailyModal">
   <div class="modal-card">
+    <button class="modal-close" id="closeDailyBtn">✕</button>
     <h3>🔥 Ежедневная награда</h3>
     <p>Заходи каждый день без пропусков, чтобы получать больше маны и Осколков Вечности!</p>
     <div class="streak-grid" id="streakGrid"></div>
     <button class="prestige-btn" id="claimDailyBtn">Забрать награду</button>
+  </div>
+</div>
+
+<!-- Модалка Колеса Фортуны -->
+<div class="modal-backdrop" id="wheelModal">
+  <div class="modal-card">
+    <button class="modal-close" id="closeWheelBtn">✕</button>
+    <h3>🎡 Колесо Фортуны Хранителя</h3>
+    <p>Испытай удачу! Бесплатное вращение доступно каждые 6 часов.</p>
+    <div class="wheel-wrap">
+      <div class="wheel-pointer"></div>
+      <canvas id="wheelCanvas" width="320" height="320"></canvas>
+      <div class="wheel-center-cap">💎</div>
+    </div>
+    <div class="wheel-timer" id="wheelTimerText">Бесплатное вращение готово!</div>
+    <button class="prestige-btn" id="spinFreeBtn">Крутить бесплатно 🎡</button>
+    <button class="prestige-btn secondary" id="spinShardBtn">Крутить за 1 ✨ Осколок</button>
   </div>
 </div>
 
@@ -354,10 +431,7 @@
 (function(){
   "use strict";
 
-  // =========================================================================
-  // 1. КОНФИГУРАЦИЯ ИГРЫ (легко расширять новыми шахтами и реликвиями)
-  // =========================================================================
-  const GAME_VERSION = 3;
+  const GAME_VERSION = 4;
 
   const MINES = [
     {
@@ -365,9 +439,10 @@
       reserve: 5000000, unlockRatio: 0, floor: 0.02, baseClick: 1,
       theme: {
         bg: '#0f0b1e', bg2: '#231647', bg3: '#150d2e',
-        panel: 'rgba(30, 22, 64, 0.86)', border: '#3a2a66',
-        accent: '#9b6bff', accent2: '#5ad1ff', glow: 'rgba(155, 107, 255, 0.65)',
-        crystalStops: ['#d4b8ff', '#9b6bff', '#5a2a8a'], stroke: '#e5d4ff',
+        panel: 'rgba(30, 22, 64, 0.88)', border: '#3a2a66',
+        accent: '#9b6bff', accent2: '#5ad1ff', glow: 'rgba(155, 107, 255, 0.75)',
+        facets: ['#9b6bff', '#d4b8ff', '#b48cff', '#7c4dff', '#5a2a8a', '#6a38b8'],
+        stroke: '#e5d4ff',
         particleColor: '#c9a6ff', particleDir: 'up'
       },
       upgrades: [
@@ -383,9 +458,10 @@
       reserve: 120000000, unlockRatio: 0.75, floor: 0.02, baseClick: 25,
       theme: {
         bg: '#071422', bg2: '#0f304d', bg3: '#091d30',
-        panel: 'rgba(14, 38, 62, 0.86)', border: '#24527a',
-        accent: '#38b6ff', accent2: '#9ef0ff', glow: 'rgba(90, 209, 255, 0.65)',
-        crystalStops: ['#d6f8ff', '#5ad1ff', '#1c6b9c'], stroke: '#e0fbff',
+        panel: 'rgba(14, 38, 62, 0.88)', border: '#24527a',
+        accent: '#38b6ff', accent2: '#9ef0ff', glow: 'rgba(90, 209, 255, 0.75)',
+        facets: ['#38b6ff', '#d6f8ff', '#8ce8ff', '#2596be', '#145a7a', '#1c769e'],
+        stroke: '#e0fbff',
         particleColor: '#bceeff', particleDir: 'down'
       },
       upgrades: [
@@ -401,9 +477,10 @@
       reserve: 4000000000, unlockRatio: 0.75, floor: 0.02, baseClick: 600,
       theme: {
         bg: '#1c0907', bg2: '#42140d', bg3: '#59190b',
-        panel: 'rgba(54, 18, 14, 0.86)', border: '#7a2c20',
-        accent: '#ff6b3d', accent2: '#ffd166', glow: 'rgba(255, 115, 60, 0.7)',
-        crystalStops: ['#ffe29a', '#ff7b47', '#9e1f11'], stroke: '#ffd6ba',
+        panel: 'rgba(54, 18, 14, 0.88)', border: '#7a2c20',
+        accent: '#ff6b3d', accent2: '#ffd166', glow: 'rgba(255, 115, 60, 0.8)',
+        facets: ['#ff6b3d', '#ffe29a', '#ff9f4d', '#d64122', '#8a1c10', '#ab2716'],
+        stroke: '#ffd6ba',
         particleColor: '#ff9d5c', particleDir: 'up'
       },
       upgrades: [
@@ -419,9 +496,10 @@
       reserve: 250000000000, unlockRatio: 0.75, floor: 0.02, baseClick: 15000,
       theme: {
         bg: '#061a12', bg2: '#0e3b28', bg3: '#082418',
-        panel: 'rgba(13, 48, 33, 0.86)', border: '#1f6e4c',
-        accent: '#2ec973', accent2: '#9effc8', glow: 'rgba(61, 220, 132, 0.65)',
-        crystalStops: ['#c9ffe2', '#3ddc84', '#136b3b'], stroke: '#d9ffea',
+        panel: 'rgba(13, 48, 33, 0.88)', border: '#1f6e4c',
+        accent: '#2ec973', accent2: '#9effc8', glow: 'rgba(61, 220, 132, 0.75)',
+        facets: ['#2ec973', '#c9ffe2', '#6ef2a8', '#1e9c56', '#105c32', '#167842'],
+        stroke: '#d9ffea',
         particleColor: '#7ef5b4', particleDir: 'up'
       },
       upgrades: [
@@ -437,9 +515,10 @@
       reserve: 15000000000000, unlockRatio: 0.75, floor: 0.02, baseClick: 400000,
       theme: {
         bg: '#14061f', bg2: '#31104a', bg3: '#1e0930',
-        panel: 'rgba(42, 14, 64, 0.86)', border: '#662496',
-        accent: '#e056fd', accent2: '#7ed6df', glow: 'rgba(224, 86, 253, 0.7)',
-        crystalStops: ['#ffd6f6', '#e056fd', '#6c1b9c'], stroke: '#ffe6fa',
+        panel: 'rgba(42, 14, 64, 0.88)', border: '#662496',
+        accent: '#e056fd', accent2: '#7ed6df', glow: 'rgba(224, 86, 253, 0.8)',
+        facets: ['#e056fd', '#ffd6f6', '#f39ef7', '#b534d1', '#65167a', '#86229e'],
+        stroke: '#ffe6fa',
         particleColor: '#ff9ff3', particleDir: 'up'
       },
       upgrades: [
@@ -452,7 +531,6 @@
     },
   ];
 
-  // Постоянные реликвии (не сбрасываются при перерождении!)
   const RELICS = [
     { id:'offlineHours', name:'Песочные часы Астрала', desc:'+1 час к лимиту офлайн-дохода', baseCost:2, costMul:1.8, maxLevel:20, emoji:'⏳' },
     { id:'critMastery', name:'Око Алчности', desc:'+1.5% шанса крита и +1x к его силе', baseCost:3, costMul:1.7, maxLevel:15, emoji:'👁️' },
@@ -471,6 +549,7 @@
     { id:'a8', name:'Изумрудный странник', desc:'Открыть Изумрудный разлом', check:()=>isMineUnlocked(3) },
     { id:'a9', name:'Владыка Астрала', desc:'Открыть Астральную бездну', check:()=>isMineUnlocked(4) },
     { id:'a10', name:'Первое Перерождение', desc:'Совершить перерождение и получить Осколки', check:s=>(s.rebirthCount||0)>=1 },
+    { id:'a11', name:'Любимчик Фортуны', desc:'Прокрутить Колесо Фортуны 10 раз', check:s=>(s.wheelSpins||0)>=10 },
   ];
 
   const DAILY_REWARDS = [
@@ -483,17 +562,25 @@
     { day:7, label:'День 7 (Супер)', text:'+5 ✨ Осколков', mana:0, shards:5 },
   ];
 
-  const SAVE_KEY = 'crystal_miner_save_v3';
-  const LEGACY_KEYS = ['crystal_miner_save_v2', 'crystal_miner_save_v1'];
-  const BASE_OFFLINE_CAP_SEC = 4 * 3600; // 4 часа по умолчанию
+  // Сектора Колеса Фортуны
+  const WHEEL_SEGMENTS = [
+    { id:'mana_small', label:'Мана +5м', color:'#3b2875', textColor:'#f2eaff', weight:32 },
+    { id:'boost_2x',   label:'⚡ ×2 (10м)', color:'#1e6b9c', textColor:'#e0fbff', weight:24 },
+    { id:'mana_big',   label:'Мана +25м', color:'#5c2b8a', textColor:'#f2eaff', weight:20 },
+    { id:'shard_1',    label:'+1 ✨ Осколок', color:'#9e5b11', textColor:'#ffe599', weight:13 },
+    { id:'boost_5x',   label:'🔥 ×5 (3м)', color:'#a82b1d', textColor:'#ffd6ba', weight:8 },
+    { id:'shard_3',    label:'ДЖЕКПОТ +3 ✨', color:'#d49b1a', textColor:'#1a1333', weight:3 },
+  ];
+
+  const SAVE_KEY = 'crystal_miner_save_v4';
+  const LEGACY_KEYS = ['crystal_miner_save_v3', 'crystal_miner_save_v2', 'crystal_miner_save_v1'];
+  const BASE_OFFLINE_CAP_SEC = 4 * 3600;
   const OFFLINE_RATE_MULTIPLIER = 0.5;
   const CHEST_MIN_MS = 3 * 60 * 1000;
   const CHEST_MAX_MS = 5 * 60 * 1000;
-  const PRESTIGE_DIVISOR = 100000000; // 100M маны за цикл = база для расчёта осколков
+  const PRESTIGE_DIVISOR = 100000000;
+  const WHEEL_COOLDOWN_MS = 6 * 3600 * 1000; // Бесплатный спин раз в 6 часов
 
-  // =========================================================================
-  // 2. ТЕМЫ И АТМОСФЕРНЫЕ ЧАСТИЦЫ
-  // =========================================================================
   let appliedThemeId = null;
   function applyMineTheme(mine){
     if(!mine || !mine.theme || appliedThemeId === mine.id) return;
@@ -509,14 +596,15 @@
     root.setProperty('--accent2', t.accent2);
     root.setProperty('--glow', t.glow);
 
-    const s1 = document.getElementById('cStop1');
-    const s2 = document.getElementById('cStop2');
-    const s3 = document.getElementById('cStop3');
-    const stroke = document.getElementById('crystalStroke');
-    if(s1) s1.setAttribute('stop-color', t.crystalStops[0]);
-    if(s2) s2.setAttribute('stop-color', t.crystalStops[1]);
-    if(s3) s3.setAttribute('stop-color', t.crystalStops[2]);
-    if(stroke) stroke.setAttribute('stroke', t.stroke);
+    const facetIds = ['cBase', 'cTopRight', 'cTopLeft', 'cMidRight', 'cMidLeft', 'cBottom'];
+    facetIds.forEach((id, idx)=>{
+      const el = document.getElementById(id);
+      if(el && t.facets && t.facets[idx]){
+        el.setAttribute('fill', t.facets[idx]);
+      }
+    });
+    const baseEl = document.getElementById('cBase');
+    if(baseEl) baseEl.setAttribute('stroke', t.stroke);
 
     try{
       const tg = window.Telegram && window.Telegram.WebApp;
@@ -556,9 +644,6 @@
     }
   }
 
-  // =========================================================================
-  // 3. ЗВУКИ И ВИБРООТКЛИК
-  // =========================================================================
   let audioCtx = null;
   let soundMuted = false;
 
@@ -601,6 +686,9 @@
     setTimeout(()=>playTone(784, 'sine', 0.1, 0.07), 70);
     setTimeout(()=>playTone(1046, 'sine', 0.2, 0.08), 140);
   }
+  function sfxTickWheel(){
+    playTone(740, 'triangle', 0.035, 0.04);
+  }
 
   function triggerHaptic(style){
     try{
@@ -609,25 +697,26 @@
     }catch(e){}
   }
 
-  // =========================================================================
-  // 4. СОСТОЯНИЕ ИГРЫ И МИГРАЦИЯ СОХРАНЕНИЙ
-  // =========================================================================
   let state = {
     version: GAME_VERSION,
     mana: 0,
-    cycleEarned: 0,      // мана за текущее перерождение
-    lifetimeEarned: 0,   // мана за всё время игры
+    cycleEarned: 0,
+    lifetimeEarned: 0,
     totalBuys: 0,
     eventsCaught: 0,
     owned: {},
     unlockedAch: {},
     mineIndex: 0,
     extracted: {},
-    shards: 0,           // Осколки Вечности (валюта перерождения)
-    rebirthCount: 0,     // количество перерождений
-    relics: {},          // купленные уровни реликвий
-    streakDay: 0,        // текущий день серии (1..7)
-    lastDailyDate: '',   // дата последнего забранного бонуса YYYY-MM-DD
+    shards: 0,
+    rebirthCount: 0,
+    relics: {},
+    streakDay: 0,
+    lastDailyDate: '',
+    nextFreeSpinAt: 0,
+    wheelSpins: 0,
+    boostMul: 1,
+    boostUntil: 0,
     nextChestAt: 0,
     referralProcessed: false,
     soundMuted: false,
@@ -639,7 +728,6 @@
   function migrateState(rawObj){
     if(!rawObj || typeof rawObj !== 'object') return;
     state = Object.assign(state, rawObj);
-    // Перенос полей из старой v2
     if(typeof rawObj.totalEarned === 'number'){
       if(!state.cycleEarned) state.cycleEarned = rawObj.totalEarned;
       if(!state.lifetimeEarned) state.lifetimeEarned = rawObj.totalEarned;
@@ -710,14 +798,15 @@
     }
   }
 
-  // =========================================================================
-  // 5. ФОРМУЛЫ ЭКОНОМИКИ, РЕЛИКВИЙ И ПЕРЕРОЖДЕНИЯ
-  // =========================================================================
   function relicLevel(id){ return (state.relics && state.relics[id]) || 0; }
+  function shardMultiplier(){ return 1 + (state.shards || 0) * 0.20; }
 
-  // Каждый Осколок Вечности даёт +20% ко всей добыче
-  function shardMultiplier(){
-    return 1 + (state.shards || 0) * 0.20;
+  // Активный множитель временного буста из Колеса Фортуны
+  function activeBoostMultiplier(){
+    if(state.boostUntil && Date.now() < state.boostUntil && state.boostMul > 1){
+      return state.boostMul;
+    }
+    return 1;
   }
 
   function depletionRatio(mine){
@@ -737,13 +826,13 @@
   function nominalAutoRate(mine){
     let r = 0;
     mine.upgrades.filter(u=>u.type==='auto').forEach(u=>{ r += (state.owned[u.id]||0) * u.power; });
-    return r * shardMultiplier();
+    return r * shardMultiplier() * activeBoostMultiplier();
   }
   function nominalClickPower(mine){
     let p = mine.baseClick;
     mine.upgrades.filter(u=>u.type==='click').forEach(u=>{ p += (state.owned[u.id]||0) * u.power; });
     const echoBonus = 1 + relicLevel('clickEcho') * 0.15;
-    return p * shardMultiplier() * echoBonus;
+    return p * shardMultiplier() * echoBonus * activeBoostMultiplier();
   }
 
   function autoRate(){
@@ -770,14 +859,12 @@
     return Math.ceil(r.baseCost * Math.pow(r.costMul, lvl));
   }
 
-  // Сколько Осколков игрок получит при перерождении прямо сейчас
   function pendingShards(){
     if(state.cycleEarned < PRESTIGE_DIVISOR) return 0;
     return Math.floor(Math.sqrt(state.cycleEarned / PRESTIGE_DIVISOR) * 2);
   }
 
   function canRebirth(){
-    // Требуется открыть 3-ю шахту (Огненные недра) и накопить хотя бы 1 Осколок
     return isMineUnlocked(2) && pendingShards() >= 1;
   }
 
@@ -790,29 +877,31 @@
     return n.toFixed(2)+units[u];
   }
 
+  function formatDuration(ms){
+    const totalSec = Math.max(0, Math.ceil(ms / 1000));
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    if(hrs > 0) return `${hrs}ч ${String(mins).padStart(2,'0')}м`;
+    return `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+  }
+
   // =========================================================================
-  // 6. ЕЖЕДНЕВНАЯ СЕРИЯ ВХОДОВ (DAILY STREAK)
+  // ЕЖЕДНЕВНАЯ СЕРИЯ
   // =========================================================================
   function todayKey(){
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   }
-
   function yesterdayKey(){
     const d = new Date(Date.now() - 86400000);
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   }
-
-  function isDailyAvailable(){
-    return state.lastDailyDate !== todayKey();
-  }
-
+  function isDailyAvailable(){ return state.lastDailyDate !== todayKey(); }
   function nextStreakDay(){
     if(state.lastDailyDate === todayKey()) return state.streakDay || 1;
-    if(state.lastDailyDate === yesterdayKey()){
-      return ((state.streakDay || 0) % 7) + 1;
-    }
-    return 1; // пропуск дня сбрасывает серию
+    if(state.lastDailyDate === yesterdayKey()) return ((state.streakDay || 0) % 7) + 1;
+    return 1;
   }
 
   function renderDailyModal(){
@@ -839,7 +928,6 @@
     if(!isDailyAvailable()) return;
     const day = nextStreakDay();
     const reward = DAILY_REWARDS[day - 1] || DAILY_REWARDS[0];
-    // Масштабируем ману от прогресса игрока, чтобы на 2-й месяц награда оставалась актуальной
     const scaledMana = reward.mana > 0 ? Math.max(reward.mana, Math.floor(autoRate() * 600)) : 0;
 
     state.streakDay = day;
@@ -857,7 +945,175 @@
   }
 
   // =========================================================================
-  // 7. ОТРИСОВКА ИНТЕРФЕЙСА
+  // КОЛЕСО ФОРТУНЫ
+  // =========================================================================
+  let wheelRotation = 0;
+  let isWheelSpinning = false;
+
+  function isFreeSpinReady(){
+    return Date.now() >= (state.nextFreeSpinAt || 0);
+  }
+
+  function drawWheelCanvas(){
+    const canvas = document.getElementById('wheelCanvas');
+    if(!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    const radius = cx - 4;
+    const count = WHEEL_SEGMENTS.length;
+    const arc = (Math.PI * 2) / count;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    WHEEL_SEGMENTS.forEach((seg, i)=>{
+      // Сектор 0 начинается строго сверху (-90 deg) по центру
+      const startAngle = -Math.PI / 2 - arc / 2 + i * arc;
+      const endAngle = startAngle + arc;
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius, startAngle, endAngle);
+      ctx.closePath();
+      ctx.fillStyle = seg.color;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(255, 209, 102, 0.45)';
+      ctx.stroke();
+
+      // Текст сектора
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(startAngle + arc / 2);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = seg.textColor;
+      ctx.font = 'bold 13px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(seg.label, radius - 14, 5);
+      ctx.restore();
+    });
+  }
+
+  function updateWheelUI(){
+    const freeBtn = document.getElementById('spinFreeBtn');
+    const shardBtn = document.getElementById('spinShardBtn');
+    const timerEl = document.getElementById('wheelTimerText');
+    if(!freeBtn || !shardBtn || !timerEl) return;
+
+    const freeReady = isFreeSpinReady();
+    freeBtn.disabled = isWheelSpinning || !freeReady;
+    shardBtn.disabled = isWheelSpinning || (state.shards || 0) < 1;
+
+    if(freeReady){
+      timerEl.textContent = 'Бесплатное вращение готово!';
+      freeBtn.textContent = 'Крутить бесплатно 🎡';
+    }else{
+      const left = Math.max(0, state.nextFreeSpinAt - Date.now());
+      timerEl.textContent = `Следующий бесплатный спин через: ${formatDuration(left)}`;
+      freeBtn.textContent = `Ждём таймер (${formatDuration(left)})`;
+    }
+  }
+
+  function pickWeightedSegment(){
+    const totalWeight = WHEEL_SEGMENTS.reduce((sum, s) => sum + s.weight, 0);
+    let r = Math.random() * totalWeight;
+    for(let i = 0; i < WHEEL_SEGMENTS.length; i++){
+      r -= WHEEL_SEGMENTS[i].weight;
+      if(r <= 0) return i;
+    }
+    return 0;
+  }
+
+  function applyBoost(mul, durationSec){
+    const now = Date.now();
+    // Если уже есть такой же или более слабый буст — продлеваем/усиливаем
+    if(state.boostUntil > now && state.boostMul >= mul){
+      state.boostUntil += durationSec * 1000;
+    }else{
+      state.boostMul = mul;
+      state.boostUntil = now + durationSec * 1000;
+    }
+  }
+
+  function grantWheelPrize(seg){
+    const baseRate = autoRate() / activeBoostMultiplier(); // чистый доход без текущего буста
+    if(seg.id === 'mana_small'){
+      const reward = Math.max(500, Math.ceil(baseRate * 300));
+      gain(reward, false);
+      showToast(`🎡 Выигрыш: +${fmt(reward)} маны!`);
+    }else if(seg.id === 'mana_big'){
+      const reward = Math.max(3000, Math.ceil(baseRate * 1500));
+      gain(reward, false);
+      showToast(`🎡 Крупный куш: +${fmt(reward)} маны!`);
+    }else if(seg.id === 'boost_2x'){
+      applyBoost(2, 10 * 60);
+      showToast('⚡ Активирован буст ×2 к добыче на 10 минут!');
+    }else if(seg.id === 'boost_5x'){
+      applyBoost(5, 3 * 60);
+      showToast('🔥 СУПЕР-БУСТ ×5 к добыче на 3 минуты!');
+    }else if(seg.id === 'shard_1'){
+      state.shards = (state.shards || 0) + 1;
+      showToast('✨ Выигрыш: +1 Осколок Вечности!');
+    }else if(seg.id === 'shard_3'){
+      state.shards = (state.shards || 0) + 3;
+      showToast('👑 ДЖЕКПОТ! +3 Осколка Вечности!');
+    }
+  }
+
+  function spinWheel(useShard){
+    if(isWheelSpinning) return;
+    if(useShard){
+      if((state.shards || 0) < 1) return;
+      state.shards -= 1;
+    }else{
+      if(!isFreeSpinReady()) return;
+      state.nextFreeSpinAt = Date.now() + WHEEL_COOLDOWN_MS;
+    }
+
+    isWheelSpinning = true;
+    state.wheelSpins = (state.wheelSpins || 0) + 1;
+    updateWheelUI();
+    renderTop();
+
+    const targetIndex = pickWeightedSegment();
+    const count = WHEEL_SEGMENTS.length;
+    const segAngle = 360 / count;
+    // Чтобы сектор targetIndex оказался ровно под верхней стрелкой (0 deg),
+    // нужно повернуть колесо на (360 - targetIndex * segAngle) + 6 полных оборотов
+    const currentMod = ((wheelRotation % 360) + 360) % 360;
+    const desiredMod = (360 - targetIndex * segAngle) % 360;
+    let delta = desiredMod - currentMod;
+    if(delta < 0) delta += 360;
+    const jitter = (Math.random() - 0.5) * (segAngle * 0.45);
+    wheelRotation += 360 * 6 + delta + jitter;
+
+    const canvas = document.getElementById('wheelCanvas');
+    canvas.style.transform = `rotate(${wheelRotation}deg)`;
+
+    // Звуковые тики во время вращения
+    let ticks = 0;
+    const tickInterval = setInterval(()=>{
+      ticks++;
+      sfxTickWheel();
+      if(ticks >= 18) clearInterval(tickInterval);
+    }, 180);
+
+    setTimeout(()=>{
+      clearInterval(tickInterval);
+      isWheelSpinning = false;
+      const prize = WHEEL_SEGMENTS[targetIndex];
+      grantWheelPrize(prize);
+      sfxReward();
+      triggerHaptic('heavy');
+      checkAchievements();
+      save(true);
+      pushScore(true);
+      renderAll();
+      updateWheelUI();
+    }, 4250);
+  }
+
+  // =========================================================================
+  // ОТРИСОВКА ИНТЕРФЕЙСА
   // =========================================================================
   const manaDisplay = document.getElementById('manaDisplay');
   const rateDisplay = document.getElementById('rateDisplay');
@@ -1020,6 +1276,22 @@
     const streakBadge = document.getElementById('streakBadge');
     if(streakBadge) streakBadge.textContent = String(state.streakDay || 1);
     if(dailyBtn) dailyBtn.classList.toggle('pulse', isDailyAvailable());
+
+    const wheelBtn = document.getElementById('wheelBtn');
+    if(wheelBtn) wheelBtn.classList.toggle('pulse', isFreeSpinReady());
+
+    // Индикатор активного буста из Колеса Фортуны
+    const boostPill = document.getElementById('activeBoostPill');
+    if(boostPill){
+      const mul = activeBoostMultiplier();
+      if(mul > 1){
+        const left = state.boostUntil - Date.now();
+        boostPill.style.display = 'inline-block';
+        boostPill.textContent = `⚡ ×${mul} (${formatDuration(left)})`;
+      }else{
+        boostPill.style.display = 'none';
+      }
+    }
   }
 
   function updateShopButtons(){
@@ -1038,9 +1310,6 @@
 
   function renderAll(){ renderMineSelector(); renderTop(); renderShop(); renderPrestige(); renderAch(); }
 
-  // =========================================================================
-  // 8. ДЕЙСТВИЯ И КЛИКИ
-  // =========================================================================
   function buy(u){
     const c = cost(u);
     if(state.mana < c) return;
@@ -1078,7 +1347,7 @@
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(()=>t.classList.remove('show'), 2500);
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
   }
 
   function spawnFloatText(x, y, text, isCrit){
@@ -1136,7 +1405,6 @@
     renderMineSelector();
   });
 
-  // Звук и модалка дня
   const soundToggleBtn = document.getElementById('soundToggleBtn');
   function updateSoundIcon(){ if(soundToggleBtn) soundToggleBtn.textContent = soundMuted ? '🔇' : '🔊'; }
   if(soundToggleBtn){
@@ -1148,17 +1416,31 @@
     });
   }
 
+  // Управление модалками
   const dailyModal = document.getElementById('dailyModal');
   document.getElementById('dailyBtn').addEventListener('click', ()=>{
     renderDailyModal();
     dailyModal.classList.add('open');
   });
-  dailyModal.addEventListener('click', (e)=>{
-    if(e.target === dailyModal) dailyModal.classList.remove('open');
-  });
+  document.getElementById('closeDailyBtn').addEventListener('click', ()=>dailyModal.classList.remove('open'));
+  dailyModal.addEventListener('click', (e)=>{ if(e.target === dailyModal) dailyModal.classList.remove('open'); });
   document.getElementById('claimDailyBtn').addEventListener('click', claimDailyReward);
 
-  // Вкладки
+  const wheelModal = document.getElementById('wheelModal');
+  document.getElementById('wheelBtn').addEventListener('click', ()=>{
+    drawWheelCanvas();
+    updateWheelUI();
+    wheelModal.classList.add('open');
+  });
+  document.getElementById('closeWheelBtn').addEventListener('click', ()=>{
+    if(!isWheelSpinning) wheelModal.classList.remove('open');
+  });
+  wheelModal.addEventListener('click', (e)=>{
+    if(e.target === wheelModal && !isWheelSpinning) wheelModal.classList.remove('open');
+  });
+  document.getElementById('spinFreeBtn').addEventListener('click', ()=>spinWheel(false));
+  document.getElementById('spinShardBtn').addEventListener('click', ()=>spinWheel(true));
+
   const lbTab = document.getElementById('lbTab');
   const refTab = document.getElementById('refTab');
   document.querySelectorAll('.tab-btn').forEach(btn=>{
@@ -1176,9 +1458,6 @@
     });
   });
 
-  // =========================================================================
-  // 9. БОНУСНЫЙ СУНДУК И ОФЛАЙН-ПРОГРЕСС
-  // =========================================================================
   const eventSlot = document.getElementById('eventBannerSlot');
   let activeEvent = null;
 
@@ -1271,9 +1550,6 @@
     }
   }
 
-  // =========================================================================
-  // 10. FIREBASE РЕЙТИНГ И РЕФЕРАЛЫ
-  // =========================================================================
   const firebaseConfig = {
     apiKey: "AIzaSyCdV16S2G_MweTF3_DgM0Ficjsddl5FEgU",
     authDomain: "crystal-miner-8f1d6.firebaseapp.com",
@@ -1462,9 +1738,6 @@
     }catch(e){}
   }
 
-  // =========================================================================
-  // 11. ИНИЦИАЛИЗАЦИЯ
-  // =========================================================================
   function initTelegram(){
     try{
       const tg = window.Telegram && window.Telegram.WebApp;
@@ -1500,7 +1773,6 @@
       checkPendingBonus();
       pushScore(true);
 
-      // Если доступен ежедневный бонус — мягко подсказываем через 1.5 сек
       if(isDailyAvailable()){
         setTimeout(()=>{
           renderDailyModal();
@@ -1513,6 +1785,7 @@
         renderTop();
         updateShopButtons();
         renderMineSelector();
+        if(wheelModal.classList.contains('open')) updateWheelUI();
       }, 300);
       setInterval(maybeSpawnEvent, 4000);
       setInterval(()=>save(false), 5000);
