@@ -94,11 +94,11 @@
 
   .crystal-zone{
     position:relative; z-index:3;
-    width:210px; height:210px; margin:6px auto 2px;
+    width:204px; height:204px; margin:4px auto 2px;
     display:flex; align-items:center; justify-content:center; touch-action:none;
   }
   .crystal-aura{
-    position:absolute; z-index:1; width:190px; height:190px; border-radius:50%;
+    position:absolute; z-index:1; width:184px; height:184px; border-radius:50%;
     background:radial-gradient(circle, var(--glow) 0%, transparent 68%);
     opacity:0.65; pointer-events:none;
     animation: auraPulse 3.2s ease-in-out infinite;
@@ -110,7 +110,7 @@
   }
   #crystal{
     position:relative; z-index:4;
-    width:158px; height:158px; cursor:pointer;
+    width:154px; height:154px; cursor:pointer;
     filter:drop-shadow(0 0 22px var(--glow));
     transition: transform .07s ease, filter .6s ease;
     touch-action: none;
@@ -143,16 +143,22 @@
   .mine-pill .mine-name{ font-weight:700; display:block; margin-bottom:4px; white-space:nowrap; }
   .deplete-bar{ height:5px; border-radius:3px; background:rgba(0,0,0,.35); overflow:hidden; margin-top:2px; }
   .deplete-bar i{ display:block; height:100%; background:var(--mine-color, var(--gold)); transition: width .25s ease; }
-  .mine-shop-header{ width:100%; font-size:.83rem; color:var(--sub); margin:2px 0 4px; display:flex; justify-content:space-between; }
+  .mine-shop-header{ width:100%; font-size:.83rem; color:var(--sub); margin:4px 0 2px; display:flex; justify-content:space-between; }
   .mine-shop-header b{ color:var(--text); }
 
-  .tabs{ display:flex; gap:6px; margin:8px 0 10px; width:100%; }
+  .tabs{ display:flex; gap:4px; margin:8px 0 10px; width:100%; }
   .tab-btn{
-    flex:1; padding:8px 4px; border-radius:10px; border:1px solid var(--panel-border);
-    background:var(--panel); color:var(--sub); font-size:.78rem; cursor:pointer; font-weight:600;
+    position:relative;
+    flex:1; padding:8px 2px; border-radius:10px; border:1px solid var(--panel-border);
+    background:var(--panel); color:var(--sub); font-size:.71rem; cursor:pointer; font-weight:600;
     transition: background-color .25s, border-color .25s;
+    white-space:nowrap;
   }
   .tab-btn.active{ background:var(--accent); color:#fff; border-color:var(--accent); }
+  .tab-dot{
+    position:absolute; top:3px; right:4px; width:6px; height:6px; border-radius:50%;
+    background:var(--gold); box-shadow:0 0 6px var(--gold);
+  }
 
   .shop{ width:100%; display:flex; flex-direction:column; gap:9px; }
   .item{
@@ -161,19 +167,33 @@
     transition: background-color .4s, border-color .4s;
   }
   .item.disabled{ opacity:.55; }
+  .item.quest-done{ opacity:.65; border-color:rgba(76, 217, 100, 0.45); }
   .item-info{ flex:1; min-width:0; }
-  .item-name{ font-weight:600; font-size:.92rem; }
+  .item-name{ font-weight:600; font-size:.91rem; }
   .item-desc{ font-size:.76rem; color:var(--sub); margin-top:2px; }
-  .item-count{ font-size:.74rem; color:var(--accent2); margin-top:2px; }
-  .buy-btn{
-    flex-shrink:0; border:none; border-radius:10px; padding:9px 11px; font-weight:700; font-size:.82rem;
-    background:linear-gradient(135deg, var(--accent), #6a3ff0); color:#fff; cursor:pointer; min-width:88px;
+  .item-count{ font-size:.74rem; color:var(--accent2); margin-top:3px; font-weight:600; }
+  .quest-progress{
+    height:5px; border-radius:3px; background:rgba(0,0,0,.4); overflow:hidden; margin-top:5px; width:100%;
   }
-  .buy-btn.shard-btn{
+  .quest-progress i{
+    display:block; height:100%; background:linear-gradient(90deg, var(--accent2), var(--gold));
+    transition: width .25s ease;
+  }
+
+  .buy-btn{
+    flex-shrink:0; border:none; border-radius:10px; padding:9px 11px; font-weight:700; font-size:.8rem;
+    background:linear-gradient(135deg, var(--accent), #6a3ff0); color:#fff; cursor:pointer; min-width:92px;
+    text-align:center;
+  }
+  .buy-btn.shard-btn, .buy-btn.claim-btn{
     background:linear-gradient(135deg, #ffd166, #ff9f4d); color:#1a1333;
+    box-shadow:0 0 10px rgba(255, 209, 102, 0.35);
+  }
+  .buy-btn.done-btn{
+    background:rgba(76, 217, 100, 0.16); color:#4cd964; border:1px solid rgba(76, 217, 100, 0.4);
   }
   .buy-btn:active:not(:disabled){ transform:scale(.96); }
-  .buy-btn:disabled{ background:rgba(255,255,255,.08); color:var(--sub); cursor:default; }
+  .buy-btn:disabled{ background:rgba(255,255,255,.08); color:var(--sub); cursor:default; box-shadow:none; }
 
   .prestige-card{
     background:linear-gradient(145deg, rgba(65,32,102,.92), rgba(30,18,56,.95));
@@ -374,6 +394,7 @@
 
   <div class="tabs">
     <button class="tab-btn active" data-tab="shop">Лавка</button>
+    <button class="tab-btn" data-tab="quests" id="questsTabBtn">Задания<span class="tab-dot" id="questsDot" style="display:none;"></span></button>
     <button class="tab-btn" data-tab="prestige">Вечность</button>
     <button class="tab-btn" data-tab="ach">Ачивки</button>
     <button class="tab-btn" data-tab="lb">Топ-10</button>
@@ -381,6 +402,7 @@
   </div>
 
   <div class="shop" id="shopTab"></div>
+  <div class="shop" id="questsTab" style="display:none;"></div>
   <div class="shop" id="prestigeTab" style="display:none;"></div>
   <div class="achievements" id="achTab" style="display:none;"></div>
   <div class="lb-list" id="lbTab" style="display:none;"><div class="lb-empty">Загрузка рейтинга…</div></div>
@@ -431,7 +453,7 @@
 (function(){
   "use strict";
 
-  const GAME_VERSION = 4;
+  const GAME_VERSION = 5;
 
   const MINES = [
     {
@@ -552,6 +574,45 @@
     { id:'a11', name:'Любимчик Фортуны', desc:'Прокрутить Колесо Фортуны 10 раз', check:s=>(s.wheelSpins||0)>=10 },
   ];
 
+  // =========================================================================
+  // ЗАДАНИЯ (КВЕСТЫ)
+  // =========================================================================
+  const DAILY_QUESTS = [
+    { id:'dq_taps', name:'Упорный шахтёр', desc:'Сделай 250 тапов по кристаллу', target:250, field:'dailyTaps', rewardType:'mana', baseMana:2000, rateSec:400, emoji:'⛏️' },
+    { id:'dq_wheel', name:'Испытай судьбу', desc:'Прокрути Колесо Фортуны 1 раз', target:1, field:'dailySpins', rewardType:'mana', baseMana:3500, rateSec:600, emoji:'🎡' },
+    { id:'dq_chests', name:'Ловец удачи', desc:'Поймай 2 бонусных сундука', target:2, field:'dailyChests', rewardType:'shard', shards:1, emoji:'🎁' },
+  ];
+
+  // Партнёрские и социальные задания (сюда легко добавлять каналы рекламодателей)
+  const SOCIAL_QUESTS = [
+    {
+      id:'sq_bot_news',
+      name:'Официальный бот игры',
+      desc:'Открой бота @Crystal_miner_game_bot и проверь новости',
+      url:'https://t.me/Crystal_miner_game_bot',
+      rewardType:'shard',
+      shards:1,
+      emoji:'📢'
+    },
+    {
+      id:'sq_share_chat',
+      name:'Расскажи друзьям',
+      desc:'Поделись ссылкой на Хранителя Кристаллов в любом чате',
+      url:'https://t.me/share/url?url=https%3A%2F%2Ft.me%2FCrystal_miner_game_bot%2Fcrystal_miner&text=%D0%94%D0%BE%D0%B1%D1%8B%D0%B2%D0%B0%D0%B9%20%D0%BA%D1%80%D0%B8%D1%81%D1%82%D0%B0%D0%BB%D0%BB%D1%8B%20%D0%B8%20%D0%BA%D0%BE%D0%BF%D0%B8%20%D0%9E%D1%81%D0%BA%D0%BE%D0%BB%D0%BA%D0%B8%20%D0%92%D0%B5%D1%87%D0%BD%D0%BE%D1%81%D1%82%D0%B8!%20%F0%9F%92%8E',
+      rewardType:'mana',
+      baseMana:5000,
+      rateSec:900,
+      emoji:'🚀'
+    },
+  ];
+
+  const MILESTONE_QUESTS = [
+    { id:'mq_ref1', name:'Первый союзник', desc:'Пригласи 1 друга по реферальной ссылке', target:1, getVal:()=>cachedRefCount, rewardType:'shard', shards:2, emoji:'🤝' },
+    { id:'mq_ref3', name:'Гильдия Хранителей', desc:'Пригласи 3 друзей в игру', target:3, getVal:()=>cachedRefCount, rewardType:'shard', shards:5, emoji:'👑' },
+    { id:'mq_buys25', name:'Мастер-ремесленник', desc:'Купи 25 улучшений в лавке', target:25, getVal:s=>s.totalBuys||0, rewardType:'shard', shards:1, emoji:'🛠️' },
+    { id:'mq_rebirth1', name:'Шаг в Вечность', desc:'Соверши первое Перерождение', target:1, getVal:s=>s.rebirthCount||0, rewardType:'shard', shards:3, emoji:'✨' },
+  ];
+
   const DAILY_REWARDS = [
     { day:1, label:'День 1', text:'+500 маны', mana:500, shards:0 },
     { day:2, label:'День 2', text:'+2.5K маны', mana:2500, shards:0 },
@@ -562,7 +623,6 @@
     { day:7, label:'День 7 (Супер)', text:'+5 ✨ Осколков', mana:0, shards:5 },
   ];
 
-  // Сектора Колеса Фортуны
   const WHEEL_SEGMENTS = [
     { id:'mana_small', label:'Мана +5м', color:'#3b2875', textColor:'#f2eaff', weight:32 },
     { id:'boost_2x',   label:'⚡ ×2 (10м)', color:'#1e6b9c', textColor:'#e0fbff', weight:24 },
@@ -572,14 +632,16 @@
     { id:'shard_3',    label:'ДЖЕКПОТ +3 ✨', color:'#d49b1a', textColor:'#1a1333', weight:3 },
   ];
 
-  const SAVE_KEY = 'crystal_miner_save_v4';
-  const LEGACY_KEYS = ['crystal_miner_save_v3', 'crystal_miner_save_v2', 'crystal_miner_save_v1'];
+  const SAVE_KEY = 'crystal_miner_save_v5';
+  const LEGACY_KEYS = ['crystal_miner_save_v4', 'crystal_miner_save_v3', 'crystal_miner_save_v2', 'crystal_miner_save_v1'];
   const BASE_OFFLINE_CAP_SEC = 4 * 3600;
   const OFFLINE_RATE_MULTIPLIER = 0.5;
   const CHEST_MIN_MS = 3 * 60 * 1000;
   const CHEST_MAX_MS = 5 * 60 * 1000;
   const PRESTIGE_DIVISOR = 100000000;
-  const WHEEL_COOLDOWN_MS = 6 * 3600 * 1000; // Бесплатный спин раз в 6 часов
+  const WHEEL_COOLDOWN_MS = 6 * 3600 * 1000;
+
+  let cachedRefCount = 0;
 
   let appliedThemeId = null;
   function applyMineTheme(mine){
@@ -717,6 +779,12 @@
     wheelSpins: 0,
     boostMul: 1,
     boostUntil: 0,
+    questDate: '',
+    dailyTaps: 0,
+    dailySpins: 0,
+    dailyChests: 0,
+    claimedQuests: {},
+    socialStartedAt: {},
     nextChestAt: 0,
     referralProcessed: false,
     soundMuted: false,
@@ -725,6 +793,18 @@
 
   let canSave = true;
 
+  function ensureDailyQuestReset(){
+    const today = todayKey();
+    if(state.questDate !== today){
+      state.questDate = today;
+      state.dailyTaps = 0;
+      state.dailySpins = 0;
+      state.dailyChests = 0;
+      if(!state.claimedQuests) state.claimedQuests = {};
+      DAILY_QUESTS.forEach(q => { delete state.claimedQuests[q.id]; });
+    }
+  }
+
   function migrateState(rawObj){
     if(!rawObj || typeof rawObj !== 'object') return;
     state = Object.assign(state, rawObj);
@@ -732,6 +812,9 @@
       if(!state.cycleEarned) state.cycleEarned = rawObj.totalEarned;
       if(!state.lifetimeEarned) state.lifetimeEarned = rawObj.totalEarned;
     }
+    if(!state.claimedQuests) state.claimedQuests = {};
+    if(!state.socialStartedAt) state.socialStartedAt = {};
+    ensureDailyQuestReset();
     state.version = GAME_VERSION;
   }
 
@@ -763,6 +846,7 @@
       const cloud = getCloudStorage();
       if(!cloud){
         if(localParsed) migrateState(localParsed);
+        else ensureDailyQuestReset();
         soundMuted = !!state.soundMuted;
         return resolve();
       }
@@ -777,6 +861,7 @@
           : (cloudParsed || localParsed);
 
         if(chosen) migrateState(chosen);
+        else ensureDailyQuestReset();
         soundMuted = !!state.soundMuted;
         resolve();
       });
@@ -801,7 +886,6 @@
   function relicLevel(id){ return (state.relics && state.relics[id]) || 0; }
   function shardMultiplier(){ return 1 + (state.shards || 0) * 0.20; }
 
-  // Активный множитель временного буста из Колеса Фортуны
   function activeBoostMultiplier(){
     if(state.boostUntil && Date.now() < state.boostUntil && state.boostMul > 1){
       return state.boostMul;
@@ -967,7 +1051,6 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     WHEEL_SEGMENTS.forEach((seg, i)=>{
-      // Сектор 0 начинается строго сверху (-90 deg) по центру
       const startAngle = -Math.PI / 2 - arc / 2 + i * arc;
       const endAngle = startAngle + arc;
 
@@ -981,7 +1064,6 @@
       ctx.strokeStyle = 'rgba(255, 209, 102, 0.45)';
       ctx.stroke();
 
-      // Текст сектора
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(startAngle + arc / 2);
@@ -1025,7 +1107,6 @@
 
   function applyBoost(mul, durationSec){
     const now = Date.now();
-    // Если уже есть такой же или более слабый буст — продлеваем/усиливаем
     if(state.boostUntil > now && state.boostMul >= mul){
       state.boostUntil += durationSec * 1000;
     }else{
@@ -1035,7 +1116,7 @@
   }
 
   function grantWheelPrize(seg){
-    const baseRate = autoRate() / activeBoostMultiplier(); // чистый доход без текущего буста
+    const baseRate = autoRate() / activeBoostMultiplier();
     if(seg.id === 'mana_small'){
       const reward = Math.max(500, Math.ceil(baseRate * 300));
       gain(reward, false);
@@ -1069,16 +1150,16 @@
       state.nextFreeSpinAt = Date.now() + WHEEL_COOLDOWN_MS;
     }
 
+    ensureDailyQuestReset();
     isWheelSpinning = true;
     state.wheelSpins = (state.wheelSpins || 0) + 1;
+    state.dailySpins = (state.dailySpins || 0) + 1;
     updateWheelUI();
     renderTop();
 
     const targetIndex = pickWeightedSegment();
     const count = WHEEL_SEGMENTS.length;
     const segAngle = 360 / count;
-    // Чтобы сектор targetIndex оказался ровно под верхней стрелкой (0 deg),
-    // нужно повернуть колесо на (360 - targetIndex * segAngle) + 6 полных оборотов
     const currentMod = ((wheelRotation % 360) + 360) % 360;
     const desiredMod = (360 - targetIndex * segAngle) % 360;
     let delta = desiredMod - currentMod;
@@ -1089,7 +1170,6 @@
     const canvas = document.getElementById('wheelCanvas');
     canvas.style.transform = `rotate(${wheelRotation}deg)`;
 
-    // Звуковые тики во время вращения
     let ticks = 0;
     const tickInterval = setInterval(()=>{
       ticks++;
@@ -1113,6 +1193,183 @@
   }
 
   // =========================================================================
+  // ЛОГИКА ВКЛАДКИ «ЗАДАНИЯ»
+  // =========================================================================
+  function getQuestRewardAmount(q){
+    if(q.rewardType === 'shard') return q.shards || 1;
+    const baseRate = autoRate() / activeBoostMultiplier();
+    return Math.max(q.baseMana || 1000, Math.ceil(baseRate * (q.rateSec || 300)));
+  }
+
+  function hasClaimableQuests(){
+    ensureDailyQuestReset();
+    for(const q of DAILY_QUESTS){
+      if(!state.claimedQuests[q.id] && (state[q.field] || 0) >= q.target) return true;
+    }
+    for(const q of SOCIAL_QUESTS){
+      if(state.claimedQuests[q.id]) continue;
+      const started = state.socialStartedAt[q.id];
+      if(started && Date.now() - started >= 4000) return true;
+    }
+    for(const q of MILESTONE_QUESTS){
+      if(!state.claimedQuests[q.id] && q.getVal(state) >= q.target) return true;
+    }
+    return false;
+  }
+
+  function claimQuestReward(q){
+    if(state.claimedQuests[q.id]) return;
+    state.claimedQuests[q.id] = true;
+    const amount = getQuestRewardAmount(q);
+
+    if(q.rewardType === 'shard'){
+      state.shards = (state.shards || 0) + amount;
+      showToast(`📜 Задание выполнено! +${amount} ✨ Осколок`);
+    }else{
+      gain(amount, false);
+      showToast(`📜 Задание выполнено! +${fmt(amount)} маны`);
+    }
+
+    sfxReward();
+    triggerHaptic('heavy');
+    save(true);
+    pushScore(true);
+    renderAll();
+  }
+
+  function openSocialQuest(q){
+    if(!state.socialStartedAt) state.socialStartedAt = {};
+    if(!state.socialStartedAt[q.id]){
+      state.socialStartedAt[q.id] = Date.now();
+      save(false);
+    }
+    try{
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if(tg && tg.openTelegramLink && q.url.startsWith('https://t.me/')){
+        tg.openTelegramLink(q.url);
+      }else if(tg && tg.openLink){
+        tg.openLink(q.url);
+      }else{
+        window.open(q.url, '_blank');
+      }
+    }catch(e){
+      window.open(q.url, '_blank');
+    }
+
+    showToast('⏳ Проверяем выполнение… вернись через 4 сек для награды');
+    setTimeout(()=>{ renderQuests(); updateQuestBadge(); }, 4100);
+  }
+
+  function renderQuests(){
+    const container = document.getElementById('questsTab');
+    if(!container) return;
+    ensureDailyQuestReset();
+    container.innerHTML = '';
+
+    // 1. Ежедневные задания
+    const hDaily = document.createElement('div');
+    hDaily.className = 'mine-shop-header';
+    hDaily.innerHTML = `<span>Ежедневные задания</span><span>Сброс в 00:00</span>`;
+    container.appendChild(hDaily);
+
+    DAILY_QUESTS.forEach(q=>{
+      const claimed = !!state.claimedQuests[q.id];
+      const cur = Math.min(q.target, state[q.field] || 0);
+      const ready = !claimed && cur >= q.target;
+      const pct = Math.min(100, Math.floor((cur / q.target) * 100));
+      const rewardLabel = q.rewardType === 'shard' ? `+${getQuestRewardAmount(q)} ✨` : `+${fmt(getQuestRewardAmount(q))} 💎`;
+
+      const row = document.createElement('div');
+      row.className = 'item' + (claimed ? ' quest-done' : '');
+      row.innerHTML = `
+        <div class="item-info">
+          <div class="item-name">${q.emoji} ${q.name}</div>
+          <div class="item-desc">${q.desc}</div>
+          <div class="item-count">Прогресс: ${cur} / ${q.target} • Награда: ${rewardLabel}</div>
+          <div class="quest-progress"><i style="width:${pct}%"></i></div>
+        </div>
+        <button class="buy-btn ${claimed ? 'done-btn' : (ready ? 'claim-btn' : '')}" ${ready ? '' : 'disabled'}>
+          ${claimed ? 'Готово ✅' : (ready ? 'Забрать' : rewardLabel)}
+        </button>
+      `;
+      if(ready){
+        row.querySelector('.buy-btn').addEventListener('click', ()=>claimQuestReward(q));
+      }
+      container.appendChild(row);
+    });
+
+    // 2. Социальные и партнёрские задания
+    const hSocial = document.createElement('div');
+    hSocial.className = 'mine-shop-header';
+    hSocial.innerHTML = `<span>Сообщество и партнёры</span><span>Бонусы</span>`;
+    container.appendChild(hSocial);
+
+    SOCIAL_QUESTS.forEach(q=>{
+      const claimed = !!state.claimedQuests[q.id];
+      const startedAt = state.socialStartedAt && state.socialStartedAt[q.id];
+      const readyToClaim = !claimed && startedAt && (Date.now() - startedAt >= 4000);
+      const rewardLabel = q.rewardType === 'shard' ? `+${getQuestRewardAmount(q)} ✨` : `+${fmt(getQuestRewardAmount(q))} 💎`;
+
+      const row = document.createElement('div');
+      row.className = 'item' + (claimed ? ' quest-done' : '');
+      row.innerHTML = `
+        <div class="item-info">
+          <div class="item-name">${q.emoji} ${q.name}</div>
+          <div class="item-desc">${q.desc}</div>
+          <div class="item-count">Награда: ${rewardLabel}</div>
+        </div>
+        <button class="buy-btn ${claimed ? 'done-btn' : (readyToClaim ? 'claim-btn' : '')}" ${claimed ? 'disabled' : ''}>
+          ${claimed ? 'Готово ✅' : (readyToClaim ? 'Забрать' : 'Перейти')}
+        </button>
+      `;
+      if(!claimed){
+        row.querySelector('.buy-btn').addEventListener('click', ()=>{
+          if(readyToClaim) claimQuestReward(q);
+          else openSocialQuest(q);
+        });
+      }
+      container.appendChild(row);
+    });
+
+    // 3. Вехи Хранителя
+    const hMile = document.createElement('div');
+    hMile.className = 'mine-shop-header';
+    hMile.innerHTML = `<span>Испытания Хранителя</span><span>Осколки</span>`;
+    container.appendChild(hMile);
+
+    MILESTONE_QUESTS.forEach(q=>{
+      const claimed = !!state.claimedQuests[q.id];
+      const cur = Math.min(q.target, q.getVal(state));
+      const ready = !claimed && cur >= q.target;
+      const pct = Math.min(100, Math.floor((cur / q.target) * 100));
+      const rewardLabel = `+${q.shards} ✨`;
+
+      const row = document.createElement('div');
+      row.className = 'item' + (claimed ? ' quest-done' : '');
+      row.innerHTML = `
+        <div class="item-info">
+          <div class="item-name">${q.emoji} ${q.name}</div>
+          <div class="item-desc">${q.desc}</div>
+          <div class="item-count">Прогресс: ${cur} / ${q.target} • Награда: ${rewardLabel}</div>
+          <div class="quest-progress"><i style="width:${pct}%"></i></div>
+        </div>
+        <button class="buy-btn ${claimed ? 'done-btn' : (ready ? 'claim-btn' : '')}" ${ready ? '' : 'disabled'}>
+          ${claimed ? 'Готово ✅' : (ready ? 'Забрать' : rewardLabel)}
+        </button>
+      `;
+      if(ready){
+        row.querySelector('.buy-btn').addEventListener('click', ()=>claimQuestReward(q));
+      }
+      container.appendChild(row);
+    });
+  }
+
+  function updateQuestBadge(){
+    const dot = document.getElementById('questsDot');
+    if(dot) dot.style.display = hasClaimableQuests() ? 'block' : 'none';
+  }
+
+  // =========================================================================
   // ОТРИСОВКА ИНТЕРФЕЙСА
   // =========================================================================
   const manaDisplay = document.getElementById('manaDisplay');
@@ -1120,6 +1377,7 @@
   const shardsDisplay = document.getElementById('shardsDisplay');
   const clickPowerDisplay = document.getElementById('clickPowerDisplay');
   const shopTab = document.getElementById('shopTab');
+  const questsTab = document.getElementById('questsTab');
   const prestigeTab = document.getElementById('prestigeTab');
   const achTab = document.getElementById('achTab');
 
@@ -1280,7 +1538,6 @@
     const wheelBtn = document.getElementById('wheelBtn');
     if(wheelBtn) wheelBtn.classList.toggle('pulse', isFreeSpinReady());
 
-    // Индикатор активного буста из Колеса Фортуны
     const boostPill = document.getElementById('activeBoostPill');
     if(boostPill){
       const mul = activeBoostMultiplier();
@@ -1292,6 +1549,8 @@
         boostPill.style.display = 'none';
       }
     }
+
+    updateQuestBadge();
   }
 
   function updateShopButtons(){
@@ -1308,7 +1567,7 @@
     });
   }
 
-  function renderAll(){ renderMineSelector(); renderTop(); renderShop(); renderPrestige(); renderAch(); }
+  function renderAll(){ renderMineSelector(); renderTop(); renderShop(); renderQuests(); renderPrestige(); renderAch(); }
 
   function buy(u){
     const c = cost(u);
@@ -1376,6 +1635,9 @@
     crystal.classList.add('pressed');
     setTimeout(()=>crystal.classList.remove('pressed'), 80);
 
+    ensureDailyQuestReset();
+    state.dailyTaps = (state.dailyTaps || 0) + 1;
+
     const rect = crystal.getBoundingClientRect();
     const zoneRect = document.getElementById('crystalZone').getBoundingClientRect();
     const x = (e.clientX || rect.left + rect.width/2) - zoneRect.left;
@@ -1403,6 +1665,7 @@
     renderTop();
     updateShopButtons();
     renderMineSelector();
+    if(questsTab.style.display === 'flex' && state.dailyTaps <= 250) renderQuests();
   });
 
   const soundToggleBtn = document.getElementById('soundToggleBtn');
@@ -1416,7 +1679,6 @@
     });
   }
 
-  // Управление модалками
   const dailyModal = document.getElementById('dailyModal');
   document.getElementById('dailyBtn').addEventListener('click', ()=>{
     renderDailyModal();
@@ -1449,10 +1711,12 @@
       btn.classList.add('active');
       const tab = btn.dataset.tab;
       shopTab.style.display = tab==='shop' ? 'flex' : 'none';
+      questsTab.style.display = tab==='quests' ? 'flex' : 'none';
       prestigeTab.style.display = tab==='prestige' ? 'flex' : 'none';
       achTab.style.display = tab==='ach' ? 'flex' : 'none';
       lbTab.style.display = tab==='lb' ? 'flex' : 'none';
       refTab.style.display = tab==='ref' ? 'flex' : 'none';
+      if(tab==='quests') renderQuests();
       if(tab==='prestige') renderPrestige();
       if(tab==='lb' && window.loadLeaderboard) window.loadLeaderboard();
     });
@@ -1502,16 +1766,17 @@
   function claimEvent(){
     if(!activeEvent) return;
     clearTimeout(activeEvent.timeout);
+    ensureDailyQuestReset();
     gain(activeEvent.reward, false);
     state.eventsCaught++;
+    state.dailyChests = (state.dailyChests || 0) + 1;
     sfxReward();
     triggerHaptic('heavy');
     showToast(`🎁 Сундук: +${fmt(activeEvent.reward)} маны`);
     activeEvent = null;
     renderEvent();
     checkAchievements();
-    renderTop();
-    updateShopButtons();
+    renderAll();
     save(false);
   }
 
@@ -1695,8 +1960,11 @@
     if(fbReady && playerId){
       try{
         db.ref('players/' + playerId + '/referralCount').once('value').then(snap=>{
+          cachedRefCount = snap.val() || 0;
           const c = document.getElementById('refCountDisplay');
-          if(c) c.textContent = snap.val() || 0;
+          if(c) c.textContent = cachedRefCount;
+          if(questsTab && questsTab.style.display === 'flex') renderQuests();
+          updateQuestBadge();
         }).catch(()=>{});
       }catch(e){}
     }
