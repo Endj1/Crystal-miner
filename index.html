@@ -2,12 +2,11 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Хранитель Кристаллов</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-<meta name="claude:search" content="Фэнтези idle-кликер про добычу волшебных кристаллов: тапаешь по кристаллу, копишь ману, покупаешь улучшения и магических помощников для пассивного дохода, ловишь случайные бонусные сундуки. Три последовательные шахты-локации (кристальные пещеры, ледяные гроты, огненные недра), каждая со своим набором улучшений; шахта истощается по мере добычи, что открывает следующую. Похож на Cookie Clicker в тематике магии и шахт. Есть рейтинг топ-10 игроков и реферальная система с бонусом за приглашённых друзей. Тёмный магический фон со свечением, прогресс сохраняется между сессиями, включая офлайн-доход.">
 <style>
   :root{
     --bg:#0f0b1e; --bg2:#1a1333; --text:#f2eaff; --sub:#b8a9dd;
@@ -19,61 +18,71 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   html{ scroll-padding-top: env(safe-area-inset-top, 0px); height:100%; }
-  *{ box-sizing:inherit; }
+  *{ box-sizing:inherit; -webkit-tap-highlight-color: transparent; }
   body{
     margin:0; height:100%; background:radial-gradient(circle at 50% 0%, var(--bg2), var(--bg) 70%);
     color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
     overflow-x:hidden; display:flex; flex-direction:column; min-height:100%;
+    user-select:none; -webkit-user-select:none;
   }
   body::before{ content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:10; background:var(--bg); }
   header{
     position:sticky; top:env(safe-area-inset-top,0px); z-index:5;
     padding:14px 16px 10px; text-align:center;
-    background:linear-gradient(180deg, var(--bg) 70%, transparent);
+    background:linear-gradient(180deg, var(--bg) 75%, transparent);
   }
+  .header-top{ position:relative; display:flex; align-items:center; justify-content:center; }
   h1{ margin:0; font-size:1.3rem; letter-spacing:.5px; color:var(--gold); text-shadow:0 0 12px rgba(255,209,102,.5); }
+  .sound-btn{
+    position:absolute; right:0; top:50%; transform:translateY(-50%);
+    background:var(--panel); border:1px solid var(--panel-border); color:var(--text);
+    border-radius:10px; width:34px; height:34px; font-size:1rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
   .resource-bar{ display:flex; justify-content:center; gap:18px; margin-top:8px; font-size:.95rem; flex-wrap:wrap; }
   .resource-bar b{ color:var(--accent2); }
-  main{ flex:1; display:flex; flex-direction:column; align-items:center; padding:10px 16px 20px; max-width:480px; margin:0 auto; width:100%; }
+  main{ flex:1; display:flex; flex-direction:column; align-items:center; padding:10px 16px 24px; max-width:480px; margin:0 auto; width:100%; }
 
-  .crystal-zone{ position:relative; width:220px; height:220px; margin:10px auto 6px; display:flex; align-items:center; justify-content:center; }
+  .crystal-zone{ position:relative; width:220px; height:220px; margin:8px auto 4px; display:flex; align-items:center; justify-content:center; touch-action:none; }
   #crystal{
-    width:160px; height:160px; cursor:pointer; user-select:none; -webkit-user-select:none;
+    width:164px; height:164px; cursor:pointer;
     filter:drop-shadow(0 0 25px rgba(155,107,255,.65));
-    transition: transform .08s ease;
-    touch-action: manipulation;
+    transition: transform .07s ease;
+    touch-action: none;
   }
-  #crystal:active{ transform:scale(.92); }
+  #crystal.pressed{ transform:scale(.91); }
   .float-text{
     position:absolute; pointer-events:none; font-weight:700; color:var(--gold);
-    text-shadow:0 0 6px rgba(0,0,0,.6);
-    animation: floatUp 0.9s ease-out forwards;
+    text-shadow:0 0 6px rgba(0,0,0,.75);
+    animation: floatUp 0.85s ease-out forwards;
+    white-space:nowrap;
   }
   @keyframes floatUp{
-    0%{ opacity:1; transform:translateY(0) scale(1); }
-    100%{ opacity:0; transform:translateY(-70px) scale(1.3); }
+    0%{ opacity:1; transform:translate(-50%, 0) scale(1); }
+    100%{ opacity:0; transform:translate(-50%, -72px) scale(1.28); }
   }
-  .crit{ color:var(--danger) !important; font-size:1.3em; }
+  .crit{ color:var(--danger) !important; font-size:1.25em; }
 
-  .stats-row{ text-align:center; color:var(--sub); font-size:.85rem; margin-bottom:10px; }
+  .stats-row{ text-align:center; color:var(--sub); font-size:.85rem; margin-bottom:6px; }
 
   .mine-selector{ display:flex; gap:8px; width:100%; overflow-x:auto; padding-bottom:4px; }
   .mine-pill{
     flex:1; min-width:100px; border-radius:12px; border:1px solid var(--panel-border); background:var(--panel);
     padding:8px 10px; text-align:center; cursor:pointer; font-size:.78rem; color:var(--sub);
+    transition: border-color .2s;
   }
   .mine-pill.active{ border-color:var(--mine-color, var(--gold)); color:var(--text); }
   .mine-pill.locked{ opacity:.45; cursor:default; }
   .mine-pill .mine-name{ font-weight:700; display:block; margin-bottom:4px; }
   .deplete-bar{ height:5px; border-radius:3px; background:#120c28; overflow:hidden; margin-top:2px; }
-  .deplete-bar i{ display:block; height:100%; background:var(--mine-color, var(--gold)); }
+  .deplete-bar i{ display:block; height:100%; background:var(--mine-color, var(--gold)); transition: width .25s ease; }
   .mine-shop-header{ width:100%; font-size:.85rem; color:var(--sub); margin:2px 0 4px; display:flex; justify-content:space-between; }
   .mine-shop-header b{ color:var(--text); }
 
-  .tabs{ display:flex; gap:8px; margin:6px 0 10px; width:100%; }
+  .tabs{ display:flex; gap:8px; margin:8px 0 10px; width:100%; }
   .tab-btn{
     flex:1; padding:8px; border-radius:10px; border:1px solid var(--panel-border);
-    background:var(--panel); color:var(--sub); font-size:.85rem; cursor:pointer;
+    background:var(--panel); color:var(--sub); font-size:.85rem; cursor:pointer; font-weight:600;
   }
   .tab-btn.active{ background:var(--accent); color:#fff; border-color:var(--accent); }
 
@@ -82,19 +91,20 @@
     display:flex; align-items:center; justify-content:space-between; gap:10px;
     background:var(--panel); border:1px solid var(--panel-border); border-radius:14px; padding:12px 14px;
   }
-  .item.disabled{ opacity:.5; }
+  .item.disabled{ opacity:.55; }
   .item-info{ flex:1; min-width:0; }
   .item-name{ font-weight:600; font-size:.95rem; }
   .item-desc{ font-size:.78rem; color:var(--sub); margin-top:2px; }
   .item-count{ font-size:.75rem; color:var(--accent2); margin-top:2px; }
   .buy-btn{
     flex-shrink:0; border:none; border-radius:10px; padding:9px 12px; font-weight:700; font-size:.85rem;
-    background:linear-gradient(135deg, var(--accent), #6a3ff0); color:#fff; cursor:pointer; min-width:84px;
+    background:linear-gradient(135deg, var(--accent), #6a3ff0); color:#fff; cursor:pointer; min-width:86px;
   }
-  .buy-btn:disabled{ background:#3a2f5c; color:#7b6fa0; }
+  .buy-btn:active:not(:disabled){ transform:scale(.96); }
+  .buy-btn:disabled{ background:#3a2f5c; color:#7b6fa0; cursor:default; }
 
   .event-banner{
-    width:100%; padding:12px 14px; border-radius:14px; margin-bottom:10px; cursor:pointer;
+    width:100%; padding:12px 14px; border-radius:14px; margin:4px 0 8px; cursor:pointer;
     background:linear-gradient(135deg, #3a2066, #5a2a8a); border:1px solid var(--gold);
     display:flex; align-items:center; gap:10px; animation:pulse 1.4s infinite;
   }
@@ -106,7 +116,8 @@
   .toast{
     position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%);
     background:var(--panel); border:1px solid var(--gold); color:var(--gold);
-    padding:10px 16px; border-radius:12px; font-size:.85rem; z-index:20; opacity:0; transition:opacity .3s;
+    padding:10px 16px; border-radius:12px; font-size:.85rem; z-index:30; opacity:0; transition:opacity .3s;
+    pointer-events:none; max-width:90vw; text-align:center;
   }
   .toast.show{ opacity:1; }
 
@@ -116,8 +127,8 @@
 
   .lb-list{ width:100%; display:flex; flex-direction:column; gap:8px; }
   .lb-row{ display:flex; align-items:center; gap:10px; background:var(--panel); border:1px solid var(--panel-border); border-radius:12px; padding:9px 14px; font-size:.88rem; }
-  .lb-row.me{ border-color:var(--gold); }
-  .lb-rank{ width:22px; font-weight:700; color:var(--accent2); }
+  .lb-row.me{ border-color:var(--gold); background:rgba(255,209,102,.08); }
+  .lb-rank{ width:24px; font-weight:700; color:var(--accent2); }
   .lb-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .lb-mana{ color:var(--gold); font-weight:700; }
   .lb-empty{ color:var(--sub); font-size:.85rem; text-align:center; padding:20px 0; }
@@ -129,6 +140,7 @@
   .ref-link-row input{
     flex:1; min-width:0; background:#120c28; border:1px solid var(--panel-border); border-radius:10px;
     color:var(--text); padding:9px 10px; font-size:.78rem;
+    user-select:text; -webkit-user-select:text;
   }
   .ref-btn{
     border:none; border-radius:10px; padding:9px 14px; font-weight:700; font-size:.82rem;
@@ -141,7 +153,7 @@
   .splash{
     position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center;
     gap:18px; background:radial-gradient(circle at 50% 30%, var(--bg2), var(--bg) 75%); padding:24px; text-align:center;
-    transition:opacity .4s ease;
+    transition:opacity .35s ease;
   }
   .splash.hidden{ opacity:0; pointer-events:none; }
   .splash svg{ width:140px; height:140px; filter:drop-shadow(0 0 25px rgba(155,107,255,.65)); }
@@ -152,20 +164,6 @@
     background:linear-gradient(135deg, var(--gold), #ff9f4d); color:#1a1333; cursor:pointer;
     box-shadow:0 0 20px rgba(255,209,102,.4);
   }
-
-  .debug-panel{
-    position:fixed; left:50%; top:calc(60px + env(safe-area-inset-top,0px)); transform:translateX(-50%);
-    z-index:40; background:var(--panel); border:1px solid var(--danger); border-radius:14px;
-    padding:12px; display:flex; flex-direction:column; gap:8px; box-shadow:0 0 20px rgba(0,0,0,.5);
-    max-width:90vw;
-  }
-  .debug-panel .debug-title{ font-size:.75rem; color:var(--danger); text-align:center; font-weight:700; }
-  .debug-panel .debug-row{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
-  .debug-btn{
-    border:none; border-radius:8px; padding:7px 12px; font-size:.78rem; font-weight:700;
-    background:var(--danger); color:#1a1333; cursor:pointer;
-  }
-  .debug-btn.secondary{ background:#3a2f5c; color:var(--text); }
 </style>
 </head>
 <body>
@@ -189,7 +187,10 @@
 </div>
 
 <header>
-  <h1 id="titleTapTarget" style="cursor:pointer;">💎 Хранитель Кристаллов</h1>
+  <div class="header-top">
+    <h1>💎 Хранитель Кристаллов</h1>
+    <button class="sound-btn" id="soundToggleBtn" aria-label="Звук">🔊</button>
+  </div>
   <div class="resource-bar">
     <div>Мана: <b id="manaDisplay">0</b></div>
     <div>В сек: <b id="rateDisplay">0</b></div>
@@ -244,30 +245,15 @@
 
 <div class="toast" id="toast"></div>
 
-<div class="debug-panel" id="debugPanel" style="display:none;">
-  <div class="debug-title">🛠 Режим тестирования</div>
-  <div class="debug-row">
-    <button class="debug-btn" data-add="1000">+1 000</button>
-    <button class="debug-btn" data-add="100000">+100 000</button>
-    <button class="debug-btn" data-add="10000000">+10 000 000</button>
-  </div>
-  <div class="debug-row">
-    <button class="debug-btn secondary" id="debugCloseBtn">Скрыть</button>
-  </div>
-</div>
-
 <script>
 (function(){
   "use strict";
 
   // ---------- Game config ----------
-  // Each mine is its own themed "zone": a finite reserve that depletes as you extract from it
-  // (output decays toward a floor), pushing you toward the next, unlocked once the previous
-  // mine is sufficiently drained. The currency stays unified as "mana" for simplicity.
   const MINES = [
     {
       id:'cave', name:'Кристальные пещеры', resourceLabel:'кристальной маны', color:'#9b6bff',
-      reserve: 300000, unlockRatio: 0, floor: 0.15, baseClick: 1,
+      reserve: 250000, unlockRatio: 0, floor: 0.15, baseClick: 1,
       upgrades: [
         { id:'wand', name:'Хрустальная палочка', desc:'+1 за клик', baseCost:15, costMul:1.15, type:'click', power:1, emoji:'🪄' },
         { id:'pick', name:'Кирка света', desc:'+5 за клик', baseCost:150, costMul:1.15, type:'click', power:5, emoji:'⛏️' },
@@ -278,7 +264,7 @@
     },
     {
       id:'ice', name:'Ледяные гроты', resourceLabel:'ледяной эссенции', color:'#5ad1ff',
-      reserve: 3000000, unlockRatio: 0.7, floor: 0.15, baseClick: 10,
+      reserve: 2500000, unlockRatio: 0.7, floor: 0.15, baseClick: 10,
       upgrades: [
         { id:'frostwand', name:'Ледяная палочка', desc:'+10 за клик', baseCost:300, costMul:1.15, type:'click', power:10, emoji:'🧊' },
         { id:'frostpick', name:'Морозная кирка', desc:'+50 за клик', baseCost:3000, costMul:1.15, type:'click', power:50, emoji:'❄️' },
@@ -289,7 +275,7 @@
     },
     {
       id:'fire', name:'Огненные недра', resourceLabel:'огненной сути', color:'#ff8a5d',
-      reserve: 30000000, unlockRatio: 0.7, floor: 0.15, baseClick: 100,
+      reserve: 25000000, unlockRatio: 0.7, floor: 0.15, baseClick: 100,
       upgrades: [
         { id:'emberwand', name:'Пламенная палочка', desc:'+100 за клик', baseCost:6000, costMul:1.15, type:'click', power:100, emoji:'🔥' },
         { id:'embersword', name:'Клинок лавы', desc:'+500 за клик', baseCost:60000, costMul:1.15, type:'click', power:500, emoji:'⚔️' },
@@ -303,16 +289,69 @@
   const ACHIEVEMENTS = [
     { id:'a1', name:'Первая искра', desc:'Добыть 100 маны', check:s=>s.totalEarned>=100 },
     { id:'a2', name:'Ученик мага', desc:'Добыть 10 000 маны', check:s=>s.totalEarned>=10000 },
-    { id:'a3', name:'Архимаг', desc:'Добыть 100 000 маны', check:s=>s.totalEarned>=100000 },
+    { id:'a3', name:'Архимаг', desc:'Добыть 250 000 маны', check:s=>s.totalEarned>=250000 },
     { id:'a4', name:'Коллекционер', desc:'Купить 10 улучшений', check:s=>s.totalBuys>=10 },
     { id:'a5', name:'Охотник за сокровищами', desc:'Поймать 5 бонусных событий', check:s=>s.eventsCaught>=5 },
     { id:'a6', name:'Холодный расчёт', desc:'Открыть Ледяные гроты', check:()=>isMineUnlocked(1) },
     { id:'a7', name:'Повелитель пламени', desc:'Открыть Огненные недра', check:()=>isMineUnlocked(2) },
   ];
 
-  const SAVE_KEY = 'crystal_miner_save_v1';
-  const OFFLINE_CAP_SEC = 8*3600; // cap offline earnings at 8h
-  const OFFLINE_RATE_MULTIPLIER = 0.5; // offline income is 50% of the normal passive rate
+  const SAVE_KEY = 'crystal_miner_save_v2';
+  const OFFLINE_CAP_SEC = 8 * 3600;
+  const OFFLINE_RATE_MULTIPLIER = 0.5;
+  const CHEST_MIN_MS = 3 * 60 * 1000; // 3 мин
+  const CHEST_MAX_MS = 5 * 60 * 1000; // 5 мин
+
+  // ---------- Sound FX (Web Audio API) ----------
+  let audioCtx = null;
+  let soundMuted = false;
+
+  function playTone(freq, type, duration, vol){
+    if(soundMuted) return;
+    try{
+      if(!audioCtx){
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if(Ctx) audioCtx = new Ctx();
+      }
+      if(!audioCtx) return;
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gainNode.gain.setValueAtTime(vol || 0.06, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }catch(e){}
+  }
+
+  function sfxClick(isCrit){
+    if(isCrit){
+      playTone(680, 'triangle', 0.14, 0.09);
+      setTimeout(()=>playTone(980, 'sine', 0.18, 0.08), 55);
+    }else{
+      playTone(460 + Math.random()*90, 'sine', 0.08, 0.045);
+    }
+  }
+  function sfxBuy(){
+    playTone(520, 'triangle', 0.09, 0.06);
+    setTimeout(()=>playTone(780, 'triangle', 0.13, 0.06), 60);
+  }
+  function sfxReward(){
+    playTone(587, 'sine', 0.1, 0.07);
+    setTimeout(()=>playTone(784, 'sine', 0.1, 0.07), 70);
+    setTimeout(()=>playTone(1046, 'sine', 0.2, 0.08), 140);
+  }
+
+  function triggerHaptic(style){
+    try{
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(style || 'light');
+    }catch(e){}
+  }
 
   // ---------- State ----------
   let state = {
@@ -320,39 +359,79 @@
     totalEarned: 0,
     totalBuys: 0,
     eventsCaught: 0,
-    clickPower: 1,
-    owned: {}, // id -> count (ids are unique across all mines)
+    owned: {},
     unlockedAch: {},
-    mineIndex: 0, // which mine is currently selected for clicking
-    extracted: {}, // mine id -> cumulative nominal output extracted (drives depletion)
+    mineIndex: 0,
+    extracted: {},
+    nextChestAt: 0,
+    referralProcessed: false,
+    soundMuted: false,
     lastSeen: Date.now()
   };
 
   let canSave = true;
 
-  // ---------- Persistence ----------
-  async function load(){
+  // ---------- Persistence (Telegram CloudStorage + localStorage fallback) ----------
+  function getCloudStorage(){
     try{
-      const raw = localStorage.getItem(SAVE_KEY);
-      if(raw){
-        const parsed = JSON.parse(raw);
-        state = Object.assign(state, parsed);
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if(tg && tg.CloudStorage && typeof tg.isVersionAtLeast === 'function' && tg.isVersionAtLeast('6.9')){
+        return tg.CloudStorage;
       }
-    }catch(e){
-      canSave = false;
-      showToast('Не удалось загрузить сохранение — играем без сохранения');
+    }catch(e){}
+    return null;
+  }
+
+  function load(){
+    return new Promise((resolve)=>{
+      let localParsed = null;
+      try{
+        const raw = localStorage.getItem(SAVE_KEY);
+        if(raw) localParsed = JSON.parse(raw);
+      }catch(e){ canSave = false; }
+
+      const cloud = getCloudStorage();
+      if(!cloud){
+        if(localParsed) state = Object.assign(state, localParsed);
+        soundMuted = !!state.soundMuted;
+        return resolve();
+      }
+
+      cloud.getItem(SAVE_KEY, (err, cloudRaw)=>{
+        let cloudParsed = null;
+        if(!err && cloudRaw){
+          try{ cloudParsed = JSON.parse(cloudRaw); }catch(e){}
+        }
+        // Выбираем более свежий или богатый прогресс
+        const chosen = (cloudParsed && localParsed)
+          ? ((cloudParsed.totalEarned || 0) >= (localParsed.totalEarned || 0) ? cloudParsed : localParsed)
+          : (cloudParsed || localParsed);
+
+        if(chosen) state = Object.assign(state, chosen);
+        soundMuted = !!state.soundMuted;
+        resolve();
+      });
+    });
+  }
+
+  let lastCloudSave = 0;
+  function save(forceCloud){
+    if(!canSave) return;
+    state.lastSeen = Date.now();
+    state.soundMuted = soundMuted;
+    const serialized = JSON.stringify(state);
+    try{
+      localStorage.setItem(SAVE_KEY, serialized);
+    }catch(e){}
+
+    const cloud = getCloudStorage();
+    if(cloud && (forceCloud || Date.now() - lastCloudSave > 15000)){
+      lastCloudSave = Date.now();
+      try{ cloud.setItem(SAVE_KEY, serialized); }catch(e){}
     }
   }
 
-  function save(){
-    if(!canSave) return;
-    try{
-      state.lastSeen = Date.now();
-      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-    }catch(e){ /* ignore quota errors silently */ }
-  }
-
-  // ---------- Derived values (mine-aware) ----------
+  // ---------- Derived values ----------
   function depletionRatio(mine){
     const ex = (state.extracted && state.extracted[mine.id]) || 0;
     return Math.min(1, ex / mine.reserve);
@@ -367,8 +446,6 @@
   }
   function currentMine(){ return MINES[state.mineIndex] || MINES[0]; }
 
-  // Nominal (pre-depletion) output of one mine, used both for the real payout
-  // (after multiplying by its depletion) and for tracking how "mined out" it is.
   function nominalAutoRate(mine){
     let r = 0;
     mine.upgrades.filter(u=>u.type==='auto').forEach(u=>{ r += (state.owned[u.id]||0) * u.power; });
@@ -400,7 +477,8 @@
   }
 
   function fmt(n){
-    if(n<1000) return Math.floor(n).toString();
+    if(n < 10 && n > 0 && n % 1 !== 0) return n.toFixed(1);
+    if(n < 1000) return Math.floor(n).toString();
     const units=['K','M','B','T','Qa','Qi'];
     let u=-1;
     while(n>=1000 && u<units.length-1){ n/=1000; u++; }
@@ -454,8 +532,10 @@
         : `<span class="mine-name">🔒 ???</span><span style="font-size:.7rem;">откроется позже</span>`;
       if(unlocked){
         pill.addEventListener('click', ()=>{
+          if(state.mineIndex === i) return;
           state.mineIndex = i;
-          save();
+          triggerHaptic('light');
+          save(false);
           renderAll();
         });
       }
@@ -469,7 +549,7 @@
       const done = !!state.unlockedAch[a.id];
       const div = document.createElement('div');
       div.className = 'ach' + (done?' done':'');
-      div.innerHTML = `<span>${done?'✅':'🔒'} ${a.name} — ${a.desc}</span>`;
+      div.textContent = `${done?'✅':'🔒'} ${a.name} — ${a.desc}`;
       achTab.appendChild(div);
     });
   }
@@ -486,6 +566,20 @@
     if(crystalTint) crystalTint.setAttribute('fill', mine.color);
   }
 
+  function updateShopButtons(){
+    const mine = currentMine();
+    const items = shopTab.querySelectorAll('.item');
+    mine.upgrades.forEach((u, idx)=>{
+      const row = items[idx];
+      if(!row) return;
+      const c = cost(u);
+      const canAfford = state.mana >= c;
+      row.classList.toggle('disabled', !canAfford);
+      const btn = row.querySelector('.buy-btn');
+      if(btn) btn.disabled = !canAfford;
+    });
+  }
+
   function renderAll(){ renderMineSelector(); renderTop(); renderShop(); renderAch(); }
 
   // ---------- Actions ----------
@@ -495,12 +589,15 @@
     state.mana -= c;
     state.owned[u.id] = (state.owned[u.id]||0)+1;
     state.totalBuys++;
+    sfxBuy();
+    triggerHaptic('medium');
     checkAchievements();
     renderAll();
-    save();
+    save(false);
   }
 
   function gain(amount, isClick){
+    if(amount <= 0) return;
     state.mana += amount;
     state.totalEarned += amount;
     if(isClick) checkAchievements();
@@ -510,6 +607,7 @@
     ACHIEVEMENTS.forEach(a=>{
       if(!state.unlockedAch[a.id] && a.check(state)){
         state.unlockedAch[a.id] = true;
+        sfxReward();
         showToast('🏆 Достижение: ' + a.name);
       }
     });
@@ -521,7 +619,7 @@
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 2500);
   }
 
   function spawnFloatText(x, y, text, isCrit){
@@ -531,73 +629,62 @@
     el.style.left = x+'px';
     el.style.top = y+'px';
     document.getElementById('crystalZone').appendChild(el);
-    setTimeout(()=>el.remove(), 950);
+    setTimeout(()=>el.remove(), 860);
   }
 
-  // ---------- Click handling ----------
+  // ---------- Click handling (pointerdown for zero-latency multitouch) ----------
   function checkNewMineUnlocks(){
     for(let i=1; i<MINES.length; i++){
       if(isMineUnlocked(i) && !state.unlockedAch['mine_' + MINES[i].id]){
         state.unlockedAch['mine_' + MINES[i].id] = true;
+        sfxReward();
         showToast(`🗺️ Открыта новая локация: ${MINES[i].name}!`);
       }
     }
   }
 
   const crystal = document.getElementById('crystal');
-  crystal.addEventListener('click', (e)=>{
+  crystal.addEventListener('pointerdown', (e)=>{
+    e.preventDefault();
+    crystal.classList.add('pressed');
+    setTimeout(()=>crystal.classList.remove('pressed'), 80);
+
     const rect = crystal.getBoundingClientRect();
     const zoneRect = document.getElementById('crystalZone').getBoundingClientRect();
-    const x = (e.clientX||rect.left+rect.width/2) - zoneRect.left;
-    const y = (e.clientY||rect.top+rect.height/2) - zoneRect.top;
+    const x = (e.clientX || rect.left + rect.width/2) - zoneRect.left;
+    const y = (e.clientY || rect.top + rect.height/2) - zoneRect.top;
 
     const mine = currentMine();
     const nominal = nominalClickPower(mine);
     let amount = nominal * depletionMultiplier(mine);
-    let isCrit = Math.random() < 0.08; // 8% crit chance
-    if(isCrit) amount *= (5 + Math.floor(Math.random()*6)); // x5 - x10
+    let isCrit = Math.random() < 0.08;
+    if(isCrit) amount *= (5 + Math.floor(Math.random()*6));
+
+    sfxClick(isCrit);
+    triggerHaptic(isCrit ? 'heavy' : 'light');
 
     gain(amount, true);
     state.extracted[mine.id] = (state.extracted[mine.id]||0) + nominal;
     checkNewMineUnlocks();
     spawnFloatText(x, y, (isCrit?'КРИТ! +':'+') + fmt(amount), isCrit);
     renderTop();
+    updateShopButtons();
     renderMineSelector();
-    save();
   });
 
-  // ---------- Debug tools (hidden; tap the title 5x fast to reveal) ----------
-  // For testing only - not linked from anywhere in the normal UI.
-  (function setupDebugPanel(){
-    const titleEl = document.getElementById('titleTapTarget');
-    const panel = document.getElementById('debugPanel');
-    if(!titleEl || !panel) return;
-
-    let taps = 0, tapTimer = null;
-    titleEl.addEventListener('click', ()=>{
-      taps++;
-      clearTimeout(tapTimer);
-      tapTimer = setTimeout(()=>{ taps = 0; }, 3000);
-      if(taps >= 5){
-        taps = 0;
-        panel.style.display = panel.style.display === 'none' ? 'flex' : 'none';
-      }
+  // ---------- Sound toggle ----------
+  const soundToggleBtn = document.getElementById('soundToggleBtn');
+  function updateSoundIcon(){
+    if(soundToggleBtn) soundToggleBtn.textContent = soundMuted ? '🔇' : '🔊';
+  }
+  if(soundToggleBtn){
+    soundToggleBtn.addEventListener('click', ()=>{
+      soundMuted = !soundMuted;
+      updateSoundIcon();
+      if(!soundMuted) sfxBuy();
+      save(false);
     });
-
-    panel.querySelectorAll('.debug-btn[data-add]').forEach(btn=>{
-      btn.addEventListener('click', ()=>{
-        const amount = parseInt(btn.dataset.add, 10);
-        gain(amount, false);
-        renderTop();
-        renderShop();
-        save();
-        showToast(`🛠 Добавлено +${fmt(amount)} маны (тест)`);
-      });
-    });
-
-    const closeBtn = document.getElementById('debugCloseBtn');
-    if(closeBtn) closeBtn.addEventListener('click', ()=>{ panel.style.display = 'none'; });
-  })();
+  }
 
   // ---------- Tabs ----------
   const lbTab = document.getElementById('lbTab');
@@ -615,20 +702,30 @@
     });
   });
 
-  // ---------- Random events (bonus chest / rare crystal) ----------
+  // ---------- Bonus chest (every 3–5 min of active play) ----------
   const eventSlot = document.getElementById('eventBannerSlot');
   let activeEvent = null;
 
+  function nextChestDelay(){
+    return CHEST_MIN_MS + Math.floor(Math.random() * (CHEST_MAX_MS - CHEST_MIN_MS));
+  }
+
   function maybeSpawnEvent(){
     if(activeEvent) return;
-    if(Math.random() < 0.18){ // ~18% chance each tick cycle
-      const isChest = Math.random() < 0.6;
+    const now = Date.now();
+    if(!state.nextChestAt){
+      state.nextChestAt = now + 90 * 1000; // первый сундук через 1.5 мин для вовлечения
+      return;
+    }
+    if(now >= state.nextChestAt){
+      const rateBonus = autoRate() * 15;
+      const baseBonus = 50 + state.totalEarned * 0.02;
       activeEvent = {
-        type: isChest ? 'chest' : 'rare',
-        reward: isChest
-          ? Math.ceil((50 + state.totalEarned*0.02))
-          : Math.ceil((20 + autoRate()*30 + 30))
+        type: 'chest',
+        reward: Math.ceil(Math.max(rateBonus, baseBonus))
       };
+      state.nextChestAt = now + nextChestDelay();
+      save(false);
       renderEvent();
     }
   }
@@ -638,14 +735,12 @@
     if(!activeEvent) return;
     const banner = document.createElement('div');
     banner.className = 'event-banner';
-    banner.innerHTML = activeEvent.type==='chest'
-      ? `<span class="emoji">🎁</span><span class="txt">Появился <b>бонусный сундук</b>! Нажми, чтобы забрать награду.</span>`
-      : `<span class="emoji">🔮</span><span class="txt">Найден <b>редкий кристалл</b>! Забери его, пока не исчез.</span>`;
+    banner.innerHTML = `<span class="emoji">🎁</span><span class="txt">Появился <b>бонусный сундук</b>! Нажми, чтобы забрать награду.</span>`;
     banner.addEventListener('click', claimEvent);
     eventSlot.appendChild(banner);
     activeEvent.timeout = setTimeout(()=>{
       if(activeEvent){ activeEvent=null; renderEvent(); }
-    }, 7000);
+    }, 15000);
   }
 
   function claimEvent(){
@@ -653,22 +748,24 @@
     clearTimeout(activeEvent.timeout);
     gain(activeEvent.reward, false);
     state.eventsCaught++;
-    showToast((activeEvent.type==='chest'?'🎁 Сундук: +':'🔮 Редкий кристалл: +') + fmt(activeEvent.reward) + ' маны');
+    sfxReward();
+    triggerHaptic('heavy');
+    showToast(`🎁 Сундук: +${fmt(activeEvent.reward)} маны`);
     activeEvent = null;
     renderEvent();
     checkAchievements();
     renderTop();
-    save();
+    updateShopButtons();
+    save(false);
   }
 
   // ---------- Main loop ----------
   function tick(){
-    let unlockedChanged = false;
     MINES.forEach((mine, i)=>{
       if(!isMineUnlocked(i)) return;
       const nominal = nominalAutoRate(mine);
       if(nominal <= 0) return;
-      const actual = nominal * depletionMultiplier(mine) / 10; // tick every 100ms
+      const actual = nominal * depletionMultiplier(mine) / 10;
       gain(actual, false);
       state.extracted[mine.id] = (state.extracted[mine.id]||0) + nominal/10;
     });
@@ -680,14 +777,12 @@
     const now = Date.now();
     const elapsedSec = Math.max(0, (now - (state.lastSeen||now))/1000);
     const cappedSec = Math.min(elapsedSec, OFFLINE_CAP_SEC);
-    if(cappedSec <= 5) return;
+    if(cappedSec <= 10) return;
     let totalEarned = 0;
     MINES.forEach((mine, i)=>{
       if(!isMineUnlocked(i)) return;
       const nominal = nominalAutoRate(mine);
       if(nominal <= 0) return;
-      // Snapshot the current depletion for the whole offline window - a simplification,
-      // good enough since depletion barely moves within one mine during typical offline spans.
       const actual = nominal * depletionMultiplier(mine) * cappedSec * OFFLINE_RATE_MULTIPLIER;
       gain(actual, false);
       state.extracted[mine.id] = (state.extracted[mine.id]||0) + nominal*cappedSec*OFFLINE_RATE_MULTIPLIER;
@@ -725,7 +820,7 @@
       db = firebase.database();
       fbReady = true;
     }catch(e){
-      fbReady = false; // offline / blocked - leaderboard & referrals just won't sync
+      fbReady = false;
     }
   }
 
@@ -738,8 +833,7 @@
         playerName = tgUser.first_name || tgUser.username || ('Игрок ' + playerId.slice(-4));
         return;
       }
-    }catch(e){ /* fall through to anonymous id below */ }
-    // Not opened inside Telegram (e.g. testing in a plain browser) - use a local anonymous id
+    }catch(e){}
     try{
       let anon = localStorage.getItem('crystal_miner_anon_id');
       if(!anon){
@@ -758,15 +852,15 @@
   function pushScore(force){
     if(!fbReady || !playerId) return;
     const now = Date.now();
-    if(!force && now - lastPush < 12000) return; // throttle writes
+    if(!force && now - lastPush < 12000) return;
     lastPush = now;
     try{
       db.ref('players/' + playerId).update({
-        name: playerName,
+        name: playerName.slice(0, 32),
         mana: Math.floor(state.mana),
         updatedAt: now
       });
-    }catch(e){ /* ignore network errors - will retry on next tick */ }
+    }catch(e){}
   }
 
   window.loadLeaderboard = function(){
@@ -780,18 +874,33 @@
       db.ref('players').orderByChild('mana').limitToLast(10).once('value')
         .then(snap=>{
           const rows = [];
-          snap.forEach(child=>{ rows.push(child.val()); });
-          rows.reverse(); // highest mana first
+          snap.forEach(child=>{
+            rows.push({ id: child.key, ...child.val() });
+          });
+          rows.reverse();
           if(rows.length === 0){
             lbTab.innerHTML = '<div class="lb-empty">Пока никто не добыл маны — будь первым!</div>';
             return;
           }
           lbTab.innerHTML = '';
           rows.forEach((r, i)=>{
-            const isMe = r.name === playerName && Math.floor(state.mana) === r.mana;
+            const isMe = r.id === playerId;
             const row = document.createElement('div');
             row.className = 'lb-row' + (isMe ? ' me' : '');
-            row.innerHTML = `<span class="lb-rank">${i+1}</span><span class="lb-name">${(r.name||'Игрок')}</span><span class="lb-mana">${fmt(r.mana||0)}</span>`;
+
+            const rankSpan = document.createElement('span');
+            rankSpan.className = 'lb-rank';
+            rankSpan.textContent = String(i + 1);
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'lb-name';
+            nameSpan.textContent = r.name || 'Игрок';
+
+            const manaSpan = document.createElement('span');
+            manaSpan.className = 'lb-mana';
+            manaSpan.textContent = fmt(r.mana || 0);
+
+            row.append(rankSpan, nameSpan, manaSpan);
             lbTab.appendChild(row);
           });
         })
@@ -840,14 +949,14 @@
       const startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
       if(startParam && String(startParam) !== playerId && !state.referralProcessed){
         state.referralProcessed = true;
-        save();
+        save(true);
         gain(REFERRAL_BONUS, false);
         showToast(`Бонус за переход по ссылке друга: +${REFERRAL_BONUS} маны`);
         renderTop();
         db.ref('players/' + startParam + '/pendingBonus').transaction(cur => (cur||0) + REFERRAL_BONUS);
         db.ref('players/' + startParam + '/referralCount').transaction(cur => (cur||0) + 1);
       }
-    }catch(e){ /* referral tracking is best-effort, never block the game on it */ }
+    }catch(e){}
   }
 
   function checkPendingBonus(){
@@ -858,9 +967,10 @@
         const amount = snap.val();
         if(amount && amount > 0){
           gain(amount, false);
+          sfxReward();
           showToast(`Друг перешёл по твоей ссылке! +${fmt(amount)} маны`);
           renderTop();
-          save();
+          save(true);
           ref.set(0);
           renderReferralCard();
         }
@@ -872,10 +982,9 @@
   function initTelegram(){
     try{
       const tg = window.Telegram && window.Telegram.WebApp;
-      if(!tg) return; // running outside Telegram - plain web mode
+      if(!tg) return;
       tg.ready();
       tg.expand();
-      // Pull Telegram's own theme colors so the game matches the app
       const applyColor = (varName, tgKey) => {
         const val = tg.themeParams && tg.themeParams[tgKey];
         if(val) document.documentElement.style.setProperty(varName, val);
@@ -885,7 +994,7 @@
       if(tg.setHeaderColor) { try{ tg.setHeaderColor('secondary_bg_color'); }catch(e){} }
       if(tg.setBackgroundColor) { try{ tg.setBackgroundColor(tg.themeParams.bg_color || '#0f0b1e'); }catch(e){} }
       if(tg.disableVerticalSwipes) { try{ tg.disableVerticalSwipes(); }catch(e){} }
-    }catch(e){ /* Telegram SDK not available - ignore, game still works */ }
+    }catch(e){}
   }
 
   (async function init(){
@@ -893,16 +1002,17 @@
     resolvePlayerIdentity();
     initFirebase();
     await load();
+    updateSoundIcon();
 
     const splash = document.getElementById('splashScreen');
     const startBtn = document.getElementById('startGameBtn');
 
     function startGame(){
-      const tg = window.Telegram && window.Telegram.WebApp;
-      try{ if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light'); }catch(e){}
+      triggerHaptic('light');
+      sfxClick(false);
 
       splash.classList.add('hidden');
-      setTimeout(()=>{ splash.style.display = 'none'; }, 420);
+      setTimeout(()=>{ splash.style.display = 'none'; }, 380);
 
       applyOfflineProgress();
       renderAll();
@@ -912,14 +1022,23 @@
       pushScore(true);
 
       setInterval(tick, 100);
-      setInterval(()=>{ renderTop(); }, 300);
-      setInterval(maybeSpawnEvent, 6000);
-      setInterval(save, 5000);
+      setInterval(()=>{
+        renderTop();
+        updateShopButtons();
+        renderMineSelector();
+      }, 300);
+      setInterval(maybeSpawnEvent, 4000);
+      setInterval(()=>save(false), 5000);
       setInterval(()=>pushScore(false), 15000);
     }
 
     startBtn.addEventListener('click', startGame, { once: true });
-    window.addEventListener('visibilitychange', ()=>{ if(document.hidden){ save(); pushScore(true); } });
+    window.addEventListener('visibilitychange', ()=>{
+      if(document.hidden){
+        save(true);
+        pushScore(true);
+      }
+    });
   })();
 
 })();
