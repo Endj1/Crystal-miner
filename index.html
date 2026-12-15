@@ -152,6 +152,20 @@
     background:linear-gradient(135deg, var(--gold), #ff9f4d); color:#1a1333; cursor:pointer;
     box-shadow:0 0 20px rgba(255,209,102,.4);
   }
+
+  .debug-panel{
+    position:fixed; left:50%; top:calc(60px + env(safe-area-inset-top,0px)); transform:translateX(-50%);
+    z-index:40; background:var(--panel); border:1px solid var(--danger); border-radius:14px;
+    padding:12px; display:flex; flex-direction:column; gap:8px; box-shadow:0 0 20px rgba(0,0,0,.5);
+    max-width:90vw;
+  }
+  .debug-panel .debug-title{ font-size:.75rem; color:var(--danger); text-align:center; font-weight:700; }
+  .debug-panel .debug-row{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .debug-btn{
+    border:none; border-radius:8px; padding:7px 12px; font-size:.78rem; font-weight:700;
+    background:var(--danger); color:#1a1333; cursor:pointer;
+  }
+  .debug-btn.secondary{ background:#3a2f5c; color:var(--text); }
 </style>
 </head>
 <body>
@@ -175,7 +189,7 @@
 </div>
 
 <header>
-  <h1>💎 Хранитель Кристаллов</h1>
+  <h1 id="titleTapTarget" style="cursor:pointer;">💎 Хранитель Кристаллов</h1>
   <div class="resource-bar">
     <div>Мана: <b id="manaDisplay">0</b></div>
     <div>В сек: <b id="rateDisplay">0</b></div>
@@ -229,6 +243,18 @@
 </main>
 
 <div class="toast" id="toast"></div>
+
+<div class="debug-panel" id="debugPanel" style="display:none;">
+  <div class="debug-title">🛠 Режим тестирования</div>
+  <div class="debug-row">
+    <button class="debug-btn" data-add="1000">+1 000</button>
+    <button class="debug-btn" data-add="100000">+100 000</button>
+    <button class="debug-btn" data-add="10000000">+10 000 000</button>
+  </div>
+  <div class="debug-row">
+    <button class="debug-btn secondary" id="debugCloseBtn">Скрыть</button>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -539,6 +565,39 @@
     renderMineSelector();
     save();
   });
+
+  // ---------- Debug tools (hidden; tap the title 5x fast to reveal) ----------
+  // For testing only - not linked from anywhere in the normal UI.
+  (function setupDebugPanel(){
+    const titleEl = document.getElementById('titleTapTarget');
+    const panel = document.getElementById('debugPanel');
+    if(!titleEl || !panel) return;
+
+    let taps = 0, tapTimer = null;
+    titleEl.addEventListener('click', ()=>{
+      taps++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(()=>{ taps = 0; }, 3000);
+      if(taps >= 5){
+        taps = 0;
+        panel.style.display = panel.style.display === 'none' ? 'flex' : 'none';
+      }
+    });
+
+    panel.querySelectorAll('.debug-btn[data-add]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const amount = parseInt(btn.dataset.add, 10);
+        gain(amount, false);
+        renderTop();
+        renderShop();
+        save();
+        showToast(`🛠 Добавлено +${fmt(amount)} маны (тест)`);
+      });
+    });
+
+    const closeBtn = document.getElementById('debugCloseBtn');
+    if(closeBtn) closeBtn.addEventListener('click', ()=>{ panel.style.display = 'none'; });
+  })();
 
   // ---------- Tabs ----------
   const lbTab = document.getElementById('lbTab');
