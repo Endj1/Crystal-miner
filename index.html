@@ -124,9 +124,42 @@
   .ref-share{ width:100%; margin-top:10px; }
   .ref-stat{ display:flex; justify-content:space-between; font-size:.85rem; color:var(--sub); margin-top:10px; }
   .ref-stat b{ color:var(--gold); }
+
+  .splash{
+    position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:18px; background:radial-gradient(circle at 50% 30%, var(--bg2), var(--bg) 75%); padding:24px; text-align:center;
+    transition:opacity .4s ease;
+  }
+  .splash.hidden{ opacity:0; pointer-events:none; }
+  .splash svg{ width:140px; height:140px; filter:drop-shadow(0 0 25px rgba(155,107,255,.65)); }
+  .splash h2{ margin:0; font-size:1.6rem; color:var(--gold); text-shadow:0 0 14px rgba(255,209,102,.4); }
+  .splash p{ margin:0; max-width:300px; color:var(--sub); font-size:.9rem; line-height:1.4; }
+  .start-btn{
+    margin-top:8px; border:none; border-radius:14px; padding:14px 36px; font-size:1.05rem; font-weight:700;
+    background:linear-gradient(135deg, var(--gold), #ff9f4d); color:#1a1333; cursor:pointer;
+    box-shadow:0 0 20px rgba(255,209,102,.4);
+  }
 </style>
 </head>
 <body>
+
+<div class="splash" id="splashScreen">
+  <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="gSplash" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#c9a6ff"/>
+        <stop offset="60%" stop-color="#9b6bff"/>
+        <stop offset="100%" stop-color="#5a2a8a"/>
+      </linearGradient>
+    </defs>
+    <polygon points="100,10 160,70 140,180 60,180 40,70" fill="url(#gSplash)" stroke="#e5d4ff" stroke-width="2"/>
+    <polygon points="100,10 160,70 100,100" fill="#ffffff" opacity="0.25"/>
+    <polygon points="40,70 100,100 60,180" fill="#000000" opacity="0.15"/>
+  </svg>
+  <h2>Хранитель Кристаллов</h2>
+  <p>Добывай ману, качай магических помощников и собирай редкие бонусы</p>
+  <button class="start-btn" id="startGameBtn">Начать игру</button>
+</div>
 
 <header>
   <h1>💎 Хранитель Кристаллов</h1>
@@ -656,17 +689,32 @@
     resolvePlayerIdentity();
     initFirebase();
     await load();
-    applyOfflineProgress();
-    renderAll();
-    renderReferralCard();
-    handleReferralOnFirstLaunch();
-    checkPendingBonus();
-    pushScore(true);
-    setInterval(tick, 100);
-    setInterval(()=>{ renderTop(); }, 300);
-    setInterval(maybeSpawnEvent, 6000);
-    setInterval(save, 5000);
-    setInterval(()=>pushScore(false), 15000);
+
+    const splash = document.getElementById('splashScreen');
+    const startBtn = document.getElementById('startGameBtn');
+
+    function startGame(){
+      const tg = window.Telegram && window.Telegram.WebApp;
+      try{ if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light'); }catch(e){}
+
+      splash.classList.add('hidden');
+      setTimeout(()=>{ splash.style.display = 'none'; }, 420);
+
+      applyOfflineProgress();
+      renderAll();
+      renderReferralCard();
+      handleReferralOnFirstLaunch();
+      checkPendingBonus();
+      pushScore(true);
+
+      setInterval(tick, 100);
+      setInterval(()=>{ renderTop(); }, 300);
+      setInterval(maybeSpawnEvent, 6000);
+      setInterval(save, 5000);
+      setInterval(()=>pushScore(false), 15000);
+    }
+
+    startBtn.addEventListener('click', startGame, { once: true });
     window.addEventListener('visibilitychange', ()=>{ if(document.hidden){ save(); pushScore(true); } });
   })();
 
