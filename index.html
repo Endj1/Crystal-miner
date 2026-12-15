@@ -34,10 +34,7 @@
   }
   body::before{ content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:10; background:var(--bg); transition: background-color 0.6s ease; }
 
-  /* Слой атмосферных частиц */
-  .ambient-layer{
-    position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;
-  }
+  .ambient-layer{ position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
   .particle{
     position:absolute; border-radius:50%; opacity:0;
     animation: floatParticle var(--dur, 7s) linear infinite;
@@ -52,25 +49,31 @@
 
   header{
     position:sticky; top:env(safe-area-inset-top,0px); z-index:5;
-    padding:14px 16px 10px; text-align:center;
-    background:linear-gradient(180deg, var(--bg) 72%, transparent);
+    padding:12px 16px 8px; text-align:center;
+    background:linear-gradient(180deg, var(--bg) 75%, transparent);
   }
-  .header-top{ position:relative; display:flex; align-items:center; justify-content:center; }
-  h1{ margin:0; font-size:1.3rem; letter-spacing:.5px; color:var(--gold); text-shadow:0 0 12px rgba(255,209,102,.5); }
-  .sound-btn{
-    position:absolute; right:0; top:50%; transform:translateY(-50%);
+  .header-top{ position:relative; display:flex; align-items:center; justify-content:center; gap:8px; }
+  h1{ margin:0; font-size:1.22rem; letter-spacing:.4px; color:var(--gold); text-shadow:0 0 12px rgba(255,209,102,.5); }
+  .icon-btn{
+    position:absolute; top:50%; transform:translateY(-50%);
     background:var(--panel); border:1px solid var(--panel-border); color:var(--text);
-    border-radius:10px; width:34px; height:34px; font-size:1rem; cursor:pointer;
-    display:flex; align-items:center; justify-content:center;
+    border-radius:10px; height:32px; padding:0 9px; font-size:.82rem; font-weight:700; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:4px;
     backdrop-filter: blur(6px);
   }
-  .resource-bar{ display:flex; justify-content:center; gap:18px; margin-top:8px; font-size:.95rem; flex-wrap:wrap; }
-  .resource-bar b{ color:var(--accent2); }
-  main{ position:relative; z-index:1; flex:1; display:flex; flex-direction:column; align-items:center; padding:10px 16px 24px; max-width:480px; margin:0 auto; width:100%; }
+  .icon-btn.left{ left:0; color:var(--gold); border-color:rgba(255,209,102,.45); }
+  .icon-btn.left.pulse{ animation: pulse 1.4s infinite; }
+  .icon-btn.right{ right:0; width:34px; padding:0; font-size:1rem; }
 
-  .crystal-zone{ position:relative; width:220px; height:220px; margin:8px auto 4px; display:flex; align-items:center; justify-content:center; touch-action:none; }
+  .resource-bar{ display:flex; justify-content:center; gap:14px; margin-top:7px; font-size:.9rem; flex-wrap:wrap; }
+  .resource-bar b{ color:var(--accent2); }
+  .shards-pill{ color:var(--gold) !important; }
+
+  main{ position:relative; z-index:1; flex:1; display:flex; flex-direction:column; align-items:center; padding:8px 16px 24px; max-width:480px; margin:0 auto; width:100%; }
+
+  .crystal-zone{ position:relative; width:210px; height:210px; margin:6px auto 2px; display:flex; align-items:center; justify-content:center; touch-action:none; }
   .crystal-aura{
-    position:absolute; width:190px; height:190px; border-radius:50%;
+    position:absolute; width:185px; height:185px; border-radius:50%;
     background:radial-gradient(circle, var(--glow) 0%, transparent 70%);
     opacity:0.45; pointer-events:none;
     animation: auraPulse 3.2s ease-in-out infinite;
@@ -82,7 +85,7 @@
   }
   #crystal{
     position:relative; z-index:1;
-    width:164px; height:164px; cursor:pointer;
+    width:156px; height:156px; cursor:pointer;
     filter:drop-shadow(0 0 25px var(--glow));
     transition: transform .07s ease, filter .6s ease;
     touch-action: none;
@@ -100,85 +103,105 @@
   }
   .crit{ color:var(--danger) !important; font-size:1.25em; }
 
-  .stats-row{ text-align:center; color:var(--sub); font-size:.85rem; margin-bottom:6px; }
+  .stats-row{ text-align:center; color:var(--sub); font-size:.82rem; margin-bottom:4px; }
 
-  .mine-selector{ display:flex; gap:8px; width:100%; overflow-x:auto; padding-bottom:4px; }
+  .mine-selector{ display:flex; gap:8px; width:100%; overflow-x:auto; padding-bottom:6px; scrollbar-width:none; }
+  .mine-selector::-webkit-scrollbar{ display:none; }
   .mine-pill{
-    flex:1; min-width:100px; border-radius:12px; border:1px solid var(--panel-border); background:var(--panel);
-    padding:8px 10px; text-align:center; cursor:pointer; font-size:.78rem; color:var(--sub);
+    flex:0 0 auto; min-width:112px; border-radius:12px; border:1px solid var(--panel-border); background:var(--panel);
+    padding:7px 10px; text-align:center; cursor:pointer; font-size:.76rem; color:var(--sub);
     transition: border-color .25s, background-color .4s;
     backdrop-filter: blur(6px);
   }
   .mine-pill.active{ border-color:var(--mine-color, var(--gold)); color:var(--text); box-shadow:0 0 12px rgba(0,0,0,.35); }
   .mine-pill.locked{ opacity:.45; cursor:default; }
-  .mine-pill .mine-name{ font-weight:700; display:block; margin-bottom:4px; }
+  .mine-pill .mine-name{ font-weight:700; display:block; margin-bottom:4px; white-space:nowrap; }
   .deplete-bar{ height:5px; border-radius:3px; background:rgba(0,0,0,.35); overflow:hidden; margin-top:2px; }
   .deplete-bar i{ display:block; height:100%; background:var(--mine-color, var(--gold)); transition: width .25s ease; }
-  .mine-shop-header{ width:100%; font-size:.85rem; color:var(--sub); margin:2px 0 4px; display:flex; justify-content:space-between; }
+  .mine-shop-header{ width:100%; font-size:.83rem; color:var(--sub); margin:2px 0 4px; display:flex; justify-content:space-between; }
   .mine-shop-header b{ color:var(--text); }
 
-  .tabs{ display:flex; gap:8px; margin:8px 0 10px; width:100%; }
+  .tabs{ display:flex; gap:6px; margin:8px 0 10px; width:100%; }
   .tab-btn{
-    flex:1; padding:8px; border-radius:10px; border:1px solid var(--panel-border);
-    background:var(--panel); color:var(--sub); font-size:.85rem; cursor:pointer; font-weight:600;
+    flex:1; padding:8px 4px; border-radius:10px; border:1px solid var(--panel-border);
+    background:var(--panel); color:var(--sub); font-size:.8rem; cursor:pointer; font-weight:600;
     backdrop-filter: blur(6px);
     transition: background-color .25s, border-color .25s;
   }
   .tab-btn.active{ background:var(--accent); color:#fff; border-color:var(--accent); }
 
-  .shop{ width:100%; display:flex; flex-direction:column; gap:10px; }
+  .shop{ width:100%; display:flex; flex-direction:column; gap:9px; }
   .item{
     display:flex; align-items:center; justify-content:space-between; gap:10px;
-    background:var(--panel); border:1px solid var(--panel-border); border-radius:14px; padding:12px 14px;
+    background:var(--panel); border:1px solid var(--panel-border); border-radius:14px; padding:11px 13px;
     backdrop-filter: blur(6px);
     transition: background-color .4s, border-color .4s;
   }
   .item.disabled{ opacity:.55; }
   .item-info{ flex:1; min-width:0; }
-  .item-name{ font-weight:600; font-size:.95rem; }
-  .item-desc{ font-size:.78rem; color:var(--sub); margin-top:2px; }
-  .item-count{ font-size:.75rem; color:var(--accent2); margin-top:2px; }
+  .item-name{ font-weight:600; font-size:.92rem; }
+  .item-desc{ font-size:.76rem; color:var(--sub); margin-top:2px; }
+  .item-count{ font-size:.74rem; color:var(--accent2); margin-top:2px; }
   .buy-btn{
-    flex-shrink:0; border:none; border-radius:10px; padding:9px 12px; font-weight:700; font-size:.85rem;
-    background:linear-gradient(135deg, var(--accent), #6a3ff0); color:#fff; cursor:pointer; min-width:86px;
+    flex-shrink:0; border:none; border-radius:10px; padding:9px 11px; font-weight:700; font-size:.82rem;
+    background:linear-gradient(135deg, var(--accent), #6a3ff0); color:#fff; cursor:pointer; min-width:88px;
+  }
+  .buy-btn.shard-btn{
+    background:linear-gradient(135deg, #ffd166, #ff9f4d); color:#1a1333;
   }
   .buy-btn:active:not(:disabled){ transform:scale(.96); }
   .buy-btn:disabled{ background:rgba(255,255,255,.08); color:var(--sub); cursor:default; }
 
+  /* Карточка Перерождения */
+  .prestige-card{
+    background:linear-gradient(145deg, rgba(65,32,102,.9), rgba(30,18,56,.92));
+    border:1px solid var(--gold); border-radius:16px; padding:14px;
+    text-align:center; margin-bottom:4px;
+  }
+  .prestige-card h3{ margin:0 0 6px; color:var(--gold); font-size:1.02rem; }
+  .prestige-card p{ margin:0 0 10px; font-size:.8rem; color:var(--sub); line-height:1.4; }
+  .prestige-gain{ font-size:1.1rem; font-weight:800; color:var(--gold); margin-bottom:10px; }
+  .prestige-btn{
+    width:100%; border:none; border-radius:12px; padding:11px; font-weight:800; font-size:.9rem;
+    background:linear-gradient(135deg, var(--gold), #ff9f4d); color:#1a1333; cursor:pointer;
+  }
+  .prestige-btn:disabled{ background:rgba(255,255,255,.1); color:var(--sub); cursor:default; }
+
   .event-banner{
-    width:100%; padding:12px 14px; border-radius:14px; margin:4px 0 8px; cursor:pointer;
+    width:100%; padding:11px 13px; border-radius:14px; margin:4px 0 6px; cursor:pointer;
     background:linear-gradient(135deg, #3a2066, #5a2a8a); border:1px solid var(--gold);
     display:flex; align-items:center; gap:10px; animation:pulse 1.4s infinite;
   }
   @keyframes pulse{ 0%,100%{ box-shadow:0 0 0px var(--gold);} 50%{ box-shadow:0 0 16px var(--gold);} }
-  .event-banner .emoji{ font-size:1.6rem; }
-  .event-banner .txt{ font-size:.85rem; }
+  .event-banner .emoji{ font-size:1.5rem; }
+  .event-banner .txt{ font-size:.83rem; }
   .event-banner .txt b{ color:var(--gold); }
 
   .toast{
     position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%);
     background:var(--panel); border:1px solid var(--gold); color:var(--gold);
-    padding:10px 16px; border-radius:12px; font-size:.85rem; z-index:30; opacity:0; transition:opacity .3s;
+    padding:10px 16px; border-radius:12px; font-size:.84rem; z-index:40; opacity:0; transition:opacity .3s;
     pointer-events:none; max-width:90vw; text-align:center;
     backdrop-filter: blur(8px);
   }
   .toast.show{ opacity:1; }
 
   .achievements{ width:100%; display:flex; flex-direction:column; gap:8px; }
-  .ach{ background:var(--panel); border:1px solid var(--panel-border); border-radius:12px; padding:10px 12px; font-size:.85rem; display:flex; justify-content:space-between; backdrop-filter: blur(6px); }
+  .ach{ background:var(--panel); border:1px solid var(--panel-border); border-radius:12px; padding:10px 12px; font-size:.83rem; display:flex; justify-content:space-between; backdrop-filter: blur(6px); }
   .ach.done{ border-color:var(--gold); color:var(--gold); }
 
   .lb-list{ width:100%; display:flex; flex-direction:column; gap:8px; }
-  .lb-row{ display:flex; align-items:center; gap:10px; background:var(--panel); border:1px solid var(--panel-border); border-radius:12px; padding:9px 14px; font-size:.88rem; backdrop-filter: blur(6px); }
+  .lb-row{ display:flex; align-items:center; gap:10px; background:var(--panel); border:1px solid var(--panel-border); border-radius:12px; padding:9px 14px; font-size:.86rem; backdrop-filter: blur(6px); }
   .lb-row.me{ border-color:var(--gold); background:rgba(255,209,102,.1); }
   .lb-rank{ width:24px; font-weight:700; color:var(--accent2); }
   .lb-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lb-badge{ font-size:.75rem; color:var(--gold); background:rgba(255,209,102,.15); padding:2px 6px; border-radius:6px; }
   .lb-mana{ color:var(--gold); font-weight:700; }
   .lb-empty{ color:var(--sub); font-size:.85rem; text-align:center; padding:20px 0; }
 
   .ref-box{ width:100%; display:flex; flex-direction:column; gap:12px; }
   .ref-card{ background:var(--panel); border:1px solid var(--panel-border); border-radius:14px; padding:14px; backdrop-filter: blur(6px); }
-  .ref-card p{ margin:0 0 10px; font-size:.85rem; color:var(--sub); line-height:1.4; }
+  .ref-card p{ margin:0 0 10px; font-size:.84rem; color:var(--sub); line-height:1.4; }
   .ref-link-row{ display:flex; gap:8px; }
   .ref-link-row input{
     flex:1; min-width:0; background:rgba(0,0,0,.35); border:1px solid var(--panel-border); border-radius:10px;
@@ -192,6 +215,29 @@
   .ref-share{ width:100%; margin-top:10px; }
   .ref-stat{ display:flex; justify-content:space-between; font-size:.85rem; color:var(--sub); margin-top:10px; }
   .ref-stat b{ color:var(--gold); }
+
+  /* Модальное окно ежедневных наград */
+  .modal-backdrop{
+    position:fixed; inset:0; z-index:45; background:rgba(8,5,18,.8);
+    display:none; align-items:center; justify-content:center; padding:20px;
+    backdrop-filter: blur(6px);
+  }
+  .modal-backdrop.open{ display:flex; }
+  .modal-card{
+    width:100%; max-width:380px; background:var(--bg2); border:1px solid var(--gold);
+    border-radius:18px; padding:18px; text-align:center;
+  }
+  .modal-card h3{ margin:0 0 6px; color:var(--gold); font-size:1.15rem; }
+  .modal-card p{ margin:0 0 14px; color:var(--sub); font-size:.83rem; }
+  .streak-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-bottom:14px; }
+  .streak-day{
+    background:rgba(0,0,0,.35); border:1px solid var(--panel-border); border-radius:10px;
+    padding:8px 4px; font-size:.74rem; color:var(--sub);
+  }
+  .streak-day.done{ border-color:#4cd964; color:#4cd964; opacity:.75; }
+  .streak-day.today{ border-color:var(--gold); color:var(--gold); background:rgba(255,209,102,.12); font-weight:700; }
+  .streak-day.day7{ grid-column: span 2; }
+  .streak-day b{ display:block; font-size:.82rem; margin-top:3px; }
 
   .splash{
     position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -227,18 +273,20 @@
     <polygon points="40,70 100,100 60,180" fill="#000000" opacity="0.15"/>
   </svg>
   <h2>Хранитель Кристаллов</h2>
-  <p>Добывай ману, качай магических помощников и собирай редкие бонусы</p>
+  <p>Исследуй 5 магических глубин, собирай Осколки Вечности и покоряй вершину рейтинга</p>
   <button class="start-btn" id="startGameBtn">Начать игру</button>
 </div>
 
 <header>
   <div class="header-top">
+    <button class="icon-btn left" id="dailyBtn">🔥 <span id="streakBadge">1</span>д</button>
     <h1>💎 Хранитель Кристаллов</h1>
-    <button class="sound-btn" id="soundToggleBtn" aria-label="Звук">🔊</button>
+    <button class="icon-btn right" id="soundToggleBtn" aria-label="Звук">🔊</button>
   </div>
   <div class="resource-bar">
     <div>Мана: <b id="manaDisplay">0</b></div>
     <div>В сек: <b id="rateDisplay">0</b></div>
+    <div>Осколки: <b class="shards-pill" id="shardsDisplay">0 ✨</b></div>
   </div>
 </header>
 
@@ -267,17 +315,19 @@
 
   <div class="tabs">
     <button class="tab-btn active" data-tab="shop">Лавка</button>
+    <button class="tab-btn" data-tab="prestige">Вечность</button>
     <button class="tab-btn" data-tab="ach">Ачивки</button>
     <button class="tab-btn" data-tab="lb">Топ-10</button>
     <button class="tab-btn" data-tab="ref">Друзья</button>
   </div>
 
   <div class="shop" id="shopTab"></div>
+  <div class="shop" id="prestigeTab" style="display:none;"></div>
   <div class="achievements" id="achTab" style="display:none;"></div>
   <div class="lb-list" id="lbTab" style="display:none;"><div class="lb-empty">Загрузка рейтинга…</div></div>
   <div class="ref-box" id="refTab" style="display:none;">
     <div class="ref-card">
-      <p>Пригласи друга — вы оба получите <b style="color:var(--gold)">+500 маны</b>, когда он впервые откроет игру по твоей ссылке.</p>
+      <p>Пригласи друга — вы оба получите <b style="color:var(--gold)">+2 500 маны</b>, когда он впервые откроет игру по твоей ссылке.</p>
       <div class="ref-link-row">
         <input type="text" id="refLinkInput" readonly>
         <button class="ref-btn" id="refCopyBtn">Копировать</button>
@@ -288,17 +338,31 @@
   </div>
 </main>
 
+<!-- Модалка ежедневного бонуса -->
+<div class="modal-backdrop" id="dailyModal">
+  <div class="modal-card">
+    <h3>🔥 Ежедневная награда</h3>
+    <p>Заходи каждый день без пропусков, чтобы получать больше маны и Осколков Вечности!</p>
+    <div class="streak-grid" id="streakGrid"></div>
+    <button class="prestige-btn" id="claimDailyBtn">Забрать награду</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 (function(){
   "use strict";
 
-  // ---------- Game config + visual themes ----------
+  // =========================================================================
+  // 1. КОНФИГУРАЦИЯ ИГРЫ (легко расширять новыми шахтами и реликвиями)
+  // =========================================================================
+  const GAME_VERSION = 3;
+
   const MINES = [
     {
       id:'cave', name:'Кристальные пещеры', resourceLabel:'кристальной маны', color:'#9b6bff',
-      reserve: 250000, unlockRatio: 0, floor: 0.15, baseClick: 1,
+      reserve: 5000000, unlockRatio: 0, floor: 0.02, baseClick: 1,
       theme: {
         bg: '#0f0b1e', bg2: '#231647', bg3: '#150d2e',
         panel: 'rgba(30, 22, 64, 0.86)', border: '#3a2a66',
@@ -307,16 +371,16 @@
         particleColor: '#c9a6ff', particleDir: 'up'
       },
       upgrades: [
-        { id:'wand', name:'Хрустальная палочка', desc:'+1 за клик', baseCost:15, costMul:1.15, type:'click', power:1, emoji:'🪄' },
-        { id:'pick', name:'Кирка света', desc:'+5 за клик', baseCost:150, costMul:1.15, type:'click', power:5, emoji:'⛏️' },
-        { id:'sprite', name:'Дух кристалла', desc:'+1 в секунду', baseCost:50, costMul:1.14, type:'auto', power:1, emoji:'🧚' },
-        { id:'golem', name:'Кристальный голем', desc:'+8 в секунду', baseCost:400, costMul:1.14, type:'auto', power:8, emoji:'🗿' },
-        { id:'dragon', name:'Хранитель-дракон', desc:'+40 в секунду', baseCost:3000, costMul:1.13, type:'auto', power:40, emoji:'🐉' },
+        { id:'wand', name:'Хрустальная палочка', desc:'+1 за клик', baseCost:25, costMul:1.22, type:'click', power:1, emoji:'🪄' },
+        { id:'pick', name:'Кирка света', desc:'+6 за клик', baseCost:320, costMul:1.23, type:'click', power:6, emoji:'⛏️' },
+        { id:'sprite', name:'Дух кристалла', desc:'+1 в секунду', baseCost:80, costMul:1.22, type:'auto', power:1, emoji:'🧚' },
+        { id:'golem', name:'Кристальный голем', desc:'+12 в секунду', baseCost:950, costMul:1.24, type:'auto', power:12, emoji:'🗿' },
+        { id:'dragon', name:'Хранитель-дракон', desc:'+75 в секунду', baseCost:9500, costMul:1.25, type:'auto', power:75, emoji:'🐉' },
       ]
     },
     {
       id:'ice', name:'Ледяные гроты', resourceLabel:'ледяной эссенции', color:'#5ad1ff',
-      reserve: 2500000, unlockRatio: 0.7, floor: 0.15, baseClick: 10,
+      reserve: 120000000, unlockRatio: 0.75, floor: 0.02, baseClick: 25,
       theme: {
         bg: '#071422', bg2: '#0f304d', bg3: '#091d30',
         panel: 'rgba(14, 38, 62, 0.86)', border: '#24527a',
@@ -325,16 +389,16 @@
         particleColor: '#bceeff', particleDir: 'down'
       },
       upgrades: [
-        { id:'frostwand', name:'Ледяная палочка', desc:'+10 за клик', baseCost:300, costMul:1.15, type:'click', power:10, emoji:'🧊' },
-        { id:'frostpick', name:'Морозная кирка', desc:'+50 за клик', baseCost:3000, costMul:1.15, type:'click', power:50, emoji:'❄️' },
-        { id:'frostsprite', name:'Ледяной дух', desc:'+10 в секунду', baseCost:1000, costMul:1.14, type:'auto', power:10, emoji:'🧚' },
-        { id:'frostgolem', name:'Ледяной голем', desc:'+80 в секунду', baseCost:8000, costMul:1.14, type:'auto', power:80, emoji:'🗿' },
-        { id:'frostwyrm', name:'Ледяной змей', desc:'+400 в секунду', baseCost:60000, costMul:1.13, type:'auto', power:400, emoji:'🐲' },
+        { id:'frostwand', name:'Ледяная палочка', desc:'+25 за клик', baseCost:15000, costMul:1.23, type:'click', power:25, emoji:'🧊' },
+        { id:'frostpick', name:'Морозная кирка', desc:'+160 за клик', baseCost:140000, costMul:1.24, type:'click', power:160, emoji:'❄️' },
+        { id:'frostsprite', name:'Ледяной дух', desc:'+35 в секунду', baseCost:45000, costMul:1.23, type:'auto', power:35, emoji:'🧚' },
+        { id:'frostgolem', name:'Ледяной голем', desc:'+320 в секунду', baseCost:420000, costMul:1.25, type:'auto', power:320, emoji:'🗿' },
+        { id:'frostwyrm', name:'Ледяной змей', desc:'+2 200 в секунду', baseCost:3800000, costMul:1.26, type:'auto', power:2200, emoji:'🐲' },
       ]
     },
     {
       id:'fire', name:'Огненные недра', resourceLabel:'огненной сути', color:'#ff8a5d',
-      reserve: 25000000, unlockRatio: 0.7, floor: 0.15, baseClick: 100,
+      reserve: 4000000000, unlockRatio: 0.75, floor: 0.02, baseClick: 600,
       theme: {
         bg: '#1c0907', bg2: '#42140d', bg3: '#59190b',
         panel: 'rgba(54, 18, 14, 0.86)', border: '#7a2c20',
@@ -343,32 +407,93 @@
         particleColor: '#ff9d5c', particleDir: 'up'
       },
       upgrades: [
-        { id:'emberwand', name:'Пламенная палочка', desc:'+100 за клик', baseCost:6000, costMul:1.15, type:'click', power:100, emoji:'🔥' },
-        { id:'embersword', name:'Клинок лавы', desc:'+500 за клик', baseCost:60000, costMul:1.15, type:'click', power:500, emoji:'⚔️' },
-        { id:'embersprite', name:'Огненный дух', desc:'+100 в секунду', baseCost:20000, costMul:1.14, type:'auto', power:100, emoji:'🧚' },
-        { id:'embergolem', name:'Лавовый голем', desc:'+800 в секунду', baseCost:160000, costMul:1.14, type:'auto', power:800, emoji:'🗿' },
-        { id:'emberdrake', name:'Огненный дракон', desc:'+4000 в секунду', baseCost:1200000, costMul:1.13, type:'auto', power:4000, emoji:'🐉' },
+        { id:'emberwand', name:'Пламенная палочка', desc:'+600 за клик', baseCost:800000, costMul:1.24, type:'click', power:600, emoji:'🔥' },
+        { id:'embersword', name:'Клинок лавы', desc:'+4 000 за клик', baseCost:7500000, costMul:1.25, type:'click', power:4000, emoji:'⚔️' },
+        { id:'embersprite', name:'Огненный дух', desc:'+900 в секунду', baseCost:2400000, costMul:1.24, type:'auto', power:900, emoji:'🧚' },
+        { id:'embergolem', name:'Лавовый голем', desc:'+8 500 в секунду', baseCost:22000000, costMul:1.26, type:'auto', power:8500, emoji:'🗿' },
+        { id:'emberdrake', name:'Огненный дракон', desc:'+65 000 в секунду', baseCost:190000000, costMul:1.27, type:'auto', power:65000, emoji:'🐉' },
+      ]
+    },
+    {
+      id:'emerald', name:'Изумрудный разлом', resourceLabel:'изумрудной пыли', color:'#3ddc84',
+      reserve: 250000000000, unlockRatio: 0.75, floor: 0.02, baseClick: 15000,
+      theme: {
+        bg: '#061a12', bg2: '#0e3b28', bg3: '#082418',
+        panel: 'rgba(13, 48, 33, 0.86)', border: '#1f6e4c',
+        accent: '#2ec973', accent2: '#9effc8', glow: 'rgba(61, 220, 132, 0.65)',
+        crystalStops: ['#c9ffe2', '#3ddc84', '#136b3b'], stroke: '#d9ffea',
+        particleColor: '#7ef5b4', particleDir: 'up'
+      },
+      upgrades: [
+        { id:'emwand', name:'Жезл древних', desc:'+15K за клик', baseCost:45000000, costMul:1.25, type:'click', power:15000, emoji:'🌿' },
+        { id:'embow', name:'Изумрудный резак', desc:'+110K за клик', baseCost:420000000, costMul:1.26, type:'click', power:110000, emoji:'💠' },
+        { id:'emsprite', name:'Дриада кристаллов', desc:'+25K в секунду', baseCost:130000000, costMul:1.25, type:'auto', power:25000, emoji:'🧚' },
+        { id:'emgolem', name:'Нефритовый титан', desc:'+240K в секунду', baseCost:1200000000, costMul:1.27, type:'auto', power:240000, emoji:'🗿' },
+        { id:'emwyrm', name:'Изумрудный левиафан', desc:'+1.8M в секунду', baseCost:11000000000, costMul:1.28, type:'auto', power:1800000, emoji:'🐉' },
+      ]
+    },
+    {
+      id:'astral', name:'Астральная бездна', resourceLabel:'звёздной материи', color:'#ff66c4',
+      reserve: 15000000000000, unlockRatio: 0.75, floor: 0.02, baseClick: 400000,
+      theme: {
+        bg: '#14061f', bg2: '#31104a', bg3: '#1e0930',
+        panel: 'rgba(42, 14, 64, 0.86)', border: '#662496',
+        accent: '#e056fd', accent2: '#7ed6df', glow: 'rgba(224, 86, 253, 0.7)',
+        crystalStops: ['#ffd6f6', '#e056fd', '#6c1b9c'], stroke: '#ffe6fa',
+        particleColor: '#ff9ff3', particleDir: 'up'
+      },
+      upgrades: [
+        { id:'aswand', name:'Скипетр пустоты', desc:'+400K за клик', baseCost:2500000000, costMul:1.26, type:'click', power:400000, emoji:'🌌' },
+        { id:'asblade', name:'Клинок сингулярности', desc:'+3M за клик', baseCost:24000000000, costMul:1.27, type:'click', power:3000000, emoji:'⚡' },
+        { id:'assprite', name:'Астральный дух', desc:'+700K в секунду', baseCost:7500000000, costMul:1.26, type:'auto', power:700000, emoji:'✨' },
+        { id:'asgolem', name:'Звёздный колосс', desc:'+6.5M в секунду', baseCost:70000000000, costMul:1.28, type:'auto', power:6500000, emoji:'🪐' },
+        { id:'asgod', name:'Архонт Вечности', desc:'+50M в секунду', baseCost:650000000000, costMul:1.29, type:'auto', power:50000000, emoji:'👑' },
       ]
     },
   ];
 
-  const ACHIEVEMENTS = [
-    { id:'a1', name:'Первая искра', desc:'Добыть 100 маны', check:s=>s.totalEarned>=100 },
-    { id:'a2', name:'Ученик мага', desc:'Добыть 10 000 маны', check:s=>s.totalEarned>=10000 },
-    { id:'a3', name:'Архимаг', desc:'Добыть 250 000 маны', check:s=>s.totalEarned>=250000 },
-    { id:'a4', name:'Коллекционер', desc:'Купить 10 улучшений', check:s=>s.totalBuys>=10 },
-    { id:'a5', name:'Охотник за сокровищами', desc:'Поймать 5 бонусных событий', check:s=>s.eventsCaught>=5 },
-    { id:'a6', name:'Холодный расчёт', desc:'Открыть Ледяные гроты', check:()=>isMineUnlocked(1) },
-    { id:'a7', name:'Повелитель пламени', desc:'Открыть Огненные недра', check:()=>isMineUnlocked(2) },
+  // Постоянные реликвии (не сбрасываются при перерождении!)
+  const RELICS = [
+    { id:'offlineHours', name:'Песочные часы Астрала', desc:'+1 час к лимиту офлайн-дохода', baseCost:2, costMul:1.8, maxLevel:20, emoji:'⏳' },
+    { id:'critMastery', name:'Око Алчности', desc:'+1.5% шанса крита и +1x к его силе', baseCost:3, costMul:1.7, maxLevel:15, emoji:'👁️' },
+    { id:'chestBlessing', name:'Сердце Сундука', desc:'+25% к награде бонусных сундуков', baseCost:2, costMul:1.6, maxLevel:25, emoji:'🎁' },
+    { id:'clickEcho', name:'Резонанс тапа', desc:'+15% к силе ручного клика за уровень', baseCost:4, costMul:1.75, maxLevel:30, emoji:'💫' },
   ];
 
-  const SAVE_KEY = 'crystal_miner_save_v2';
-  const OFFLINE_CAP_SEC = 8 * 3600;
+  const ACHIEVEMENTS = [
+    { id:'a1', name:'Первая искра', desc:'Добыть 1 000 маны', check:s=>s.lifetimeEarned>=1000 },
+    { id:'a2', name:'Ученик мага', desc:'Добыть 1 000 000 маны', check:s=>s.lifetimeEarned>=1000000 },
+    { id:'a3', name:'Архимаг', desc:'Добыть 1 млрд маны', check:s=>s.lifetimeEarned>=1000000000 },
+    { id:'a4', name:'Коллекционер', desc:'Купить 50 улучшений', check:s=>s.totalBuys>=50 },
+    { id:'a5', name:'Охотник за сокровищами', desc:'Поймать 15 бонусных сундуков', check:s=>s.eventsCaught>=15 },
+    { id:'a6', name:'Холодный расчёт', desc:'Открыть Ледяные гроты', check:()=>isMineUnlocked(1) },
+    { id:'a7', name:'Повелитель пламени', desc:'Открыть Огненные недра', check:()=>isMineUnlocked(2) },
+    { id:'a8', name:'Изумрудный странник', desc:'Открыть Изумрудный разлом', check:()=>isMineUnlocked(3) },
+    { id:'a9', name:'Владыка Астрала', desc:'Открыть Астральную бездну', check:()=>isMineUnlocked(4) },
+    { id:'a10', name:'Первое Перерождение', desc:'Совершить перерождение и получить Осколки', check:s=>(s.rebirthCount||0)>=1 },
+  ];
+
+  const DAILY_REWARDS = [
+    { day:1, label:'День 1', text:'+500 маны', mana:500, shards:0 },
+    { day:2, label:'День 2', text:'+2.5K маны', mana:2500, shards:0 },
+    { day:3, label:'День 3', text:'+15K маны', mana:15000, shards:0 },
+    { day:4, label:'День 4', text:'+1 ✨ Осколок', mana:0, shards:1 },
+    { day:5, label:'День 5', text:'+100K маны', mana:100000, shards:0 },
+    { day:6, label:'День 6', text:'+500K маны', mana:500000, shards:0 },
+    { day:7, label:'День 7 (Супер)', text:'+5 ✨ Осколков', mana:0, shards:5 },
+  ];
+
+  const SAVE_KEY = 'crystal_miner_save_v3';
+  const LEGACY_KEYS = ['crystal_miner_save_v2', 'crystal_miner_save_v1'];
+  const BASE_OFFLINE_CAP_SEC = 4 * 3600; // 4 часа по умолчанию
   const OFFLINE_RATE_MULTIPLIER = 0.5;
   const CHEST_MIN_MS = 3 * 60 * 1000;
   const CHEST_MAX_MS = 5 * 60 * 1000;
+  const PRESTIGE_DIVISOR = 100000000; // 100M маны за цикл = база для расчёта осколков
 
-  // ---------- Theme & ambient particles ----------
+  // =========================================================================
+  // 2. ТЕМЫ И АТМОСФЕРНЫЕ ЧАСТИЦЫ
+  // =========================================================================
   let appliedThemeId = null;
   function applyMineTheme(mine){
     if(!mine || !mine.theme || appliedThemeId === mine.id) return;
@@ -406,8 +531,7 @@
     const layer = document.getElementById('ambientLayer');
     if(!layer) return;
     layer.innerHTML = '';
-    const count = 18;
-    for(let i = 0; i < count; i++){
+    for(let i = 0; i < 18; i++){
       const p = document.createElement('span');
       p.className = 'particle';
       const size = (2 + Math.random() * 3.5).toFixed(1) + 'px';
@@ -432,7 +556,9 @@
     }
   }
 
-  // ---------- Sound FX (Web Audio API) ----------
+  // =========================================================================
+  // 3. ЗВУКИ И ВИБРООТКЛИК
+  // =========================================================================
   let audioCtx = null;
   let soundMuted = false;
 
@@ -483,16 +609,25 @@
     }catch(e){}
   }
 
-  // ---------- State ----------
+  // =========================================================================
+  // 4. СОСТОЯНИЕ ИГРЫ И МИГРАЦИЯ СОХРАНЕНИЙ
+  // =========================================================================
   let state = {
+    version: GAME_VERSION,
     mana: 0,
-    totalEarned: 0,
+    cycleEarned: 0,      // мана за текущее перерождение
+    lifetimeEarned: 0,   // мана за всё время игры
     totalBuys: 0,
     eventsCaught: 0,
     owned: {},
     unlockedAch: {},
     mineIndex: 0,
     extracted: {},
+    shards: 0,           // Осколки Вечности (валюта перерождения)
+    rebirthCount: 0,     // количество перерождений
+    relics: {},          // купленные уровни реликвий
+    streakDay: 0,        // текущий день серии (1..7)
+    lastDailyDate: '',   // дата последнего забранного бонуса YYYY-MM-DD
     nextChestAt: 0,
     referralProcessed: false,
     soundMuted: false,
@@ -501,7 +636,17 @@
 
   let canSave = true;
 
-  // ---------- Persistence (Telegram CloudStorage + localStorage fallback) ----------
+  function migrateState(rawObj){
+    if(!rawObj || typeof rawObj !== 'object') return;
+    state = Object.assign(state, rawObj);
+    // Перенос полей из старой v2
+    if(typeof rawObj.totalEarned === 'number'){
+      if(!state.cycleEarned) state.cycleEarned = rawObj.totalEarned;
+      if(!state.lifetimeEarned) state.lifetimeEarned = rawObj.totalEarned;
+    }
+    state.version = GAME_VERSION;
+  }
+
   function getCloudStorage(){
     try{
       const tg = window.Telegram && window.Telegram.WebApp;
@@ -512,17 +657,24 @@
     return null;
   }
 
+  function readLocalWithLegacy(){
+    try{
+      const raw = localStorage.getItem(SAVE_KEY);
+      if(raw) return JSON.parse(raw);
+      for(const oldKey of LEGACY_KEYS){
+        const oldRaw = localStorage.getItem(oldKey);
+        if(oldRaw) return JSON.parse(oldRaw);
+      }
+    }catch(e){ canSave = false; }
+    return null;
+  }
+
   function load(){
     return new Promise((resolve)=>{
-      let localParsed = null;
-      try{
-        const raw = localStorage.getItem(SAVE_KEY);
-        if(raw) localParsed = JSON.parse(raw);
-      }catch(e){ canSave = false; }
-
+      const localParsed = readLocalWithLegacy();
       const cloud = getCloudStorage();
       if(!cloud){
-        if(localParsed) state = Object.assign(state, localParsed);
+        if(localParsed) migrateState(localParsed);
         soundMuted = !!state.soundMuted;
         return resolve();
       }
@@ -533,10 +685,10 @@
           try{ cloudParsed = JSON.parse(cloudRaw); }catch(e){}
         }
         const chosen = (cloudParsed && localParsed)
-          ? ((cloudParsed.totalEarned || 0) >= (localParsed.totalEarned || 0) ? cloudParsed : localParsed)
+          ? ((cloudParsed.lifetimeEarned || cloudParsed.totalEarned || 0) >= (localParsed.lifetimeEarned || localParsed.totalEarned || 0) ? cloudParsed : localParsed)
           : (cloudParsed || localParsed);
 
-        if(chosen) state = Object.assign(state, chosen);
+        if(chosen) migrateState(chosen);
         soundMuted = !!state.soundMuted;
         resolve();
       });
@@ -549,9 +701,7 @@
     state.lastSeen = Date.now();
     state.soundMuted = soundMuted;
     const serialized = JSON.stringify(state);
-    try{
-      localStorage.setItem(SAVE_KEY, serialized);
-    }catch(e){}
+    try{ localStorage.setItem(SAVE_KEY, serialized); }catch(e){}
 
     const cloud = getCloudStorage();
     if(cloud && (forceCloud || Date.now() - lastCloudSave > 15000)){
@@ -560,7 +710,16 @@
     }
   }
 
-  // ---------- Derived values ----------
+  // =========================================================================
+  // 5. ФОРМУЛЫ ЭКОНОМИКИ, РЕЛИКВИЙ И ПЕРЕРОЖДЕНИЯ
+  // =========================================================================
+  function relicLevel(id){ return (state.relics && state.relics[id]) || 0; }
+
+  // Каждый Осколок Вечности даёт +20% ко всей добыче
+  function shardMultiplier(){
+    return 1 + (state.shards || 0) * 0.20;
+  }
+
   function depletionRatio(mine){
     const ex = (state.extracted && state.extracted[mine.id]) || 0;
     return Math.min(1, ex / mine.reserve);
@@ -578,12 +737,13 @@
   function nominalAutoRate(mine){
     let r = 0;
     mine.upgrades.filter(u=>u.type==='auto').forEach(u=>{ r += (state.owned[u.id]||0) * u.power; });
-    return r;
+    return r * shardMultiplier();
   }
   function nominalClickPower(mine){
     let p = mine.baseClick;
     mine.upgrades.filter(u=>u.type==='click').forEach(u=>{ p += (state.owned[u.id]||0) * u.power; });
-    return p;
+    const echoBonus = 1 + relicLevel('clickEcho') * 0.15;
+    return p * shardMultiplier() * echoBonus;
   }
 
   function autoRate(){
@@ -605,20 +765,106 @@
     return Math.ceil(u.baseCost * Math.pow(u.costMul, n));
   }
 
+  function relicCost(r){
+    const lvl = relicLevel(r.id);
+    return Math.ceil(r.baseCost * Math.pow(r.costMul, lvl));
+  }
+
+  // Сколько Осколков игрок получит при перерождении прямо сейчас
+  function pendingShards(){
+    if(state.cycleEarned < PRESTIGE_DIVISOR) return 0;
+    return Math.floor(Math.sqrt(state.cycleEarned / PRESTIGE_DIVISOR) * 2);
+  }
+
+  function canRebirth(){
+    // Требуется открыть 3-ю шахту (Огненные недра) и накопить хотя бы 1 Осколок
+    return isMineUnlocked(2) && pendingShards() >= 1;
+  }
+
   function fmt(n){
     if(n < 10 && n > 0 && n % 1 !== 0) return n.toFixed(1);
     if(n < 1000) return Math.floor(n).toString();
-    const units=['K','M','B','T','Qa','Qi'];
+    const units=['K','M','B','T','Qa','Qi','Sx','Sp'];
     let u=-1;
     while(n>=1000 && u<units.length-1){ n/=1000; u++; }
     return n.toFixed(2)+units[u];
   }
 
-  // ---------- Rendering ----------
+  // =========================================================================
+  // 6. ЕЖЕДНЕВНАЯ СЕРИЯ ВХОДОВ (DAILY STREAK)
+  // =========================================================================
+  function todayKey(){
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function yesterdayKey(){
+    const d = new Date(Date.now() - 86400000);
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function isDailyAvailable(){
+    return state.lastDailyDate !== todayKey();
+  }
+
+  function nextStreakDay(){
+    if(state.lastDailyDate === todayKey()) return state.streakDay || 1;
+    if(state.lastDailyDate === yesterdayKey()){
+      return ((state.streakDay || 0) % 7) + 1;
+    }
+    return 1; // пропуск дня сбрасывает серию
+  }
+
+  function renderDailyModal(){
+    const grid = document.getElementById('streakGrid');
+    const claimBtn = document.getElementById('claimDailyBtn');
+    const available = isDailyAvailable();
+    const targetDay = nextStreakDay();
+
+    grid.innerHTML = '';
+    DAILY_REWARDS.forEach(item=>{
+      const card = document.createElement('div');
+      const isDone = available ? (item.day < targetDay) : (item.day <= (state.streakDay || 0));
+      const isToday = available && item.day === targetDay;
+      card.className = 'streak-day' + (item.day===7?' day7':'') + (isDone?' done':'') + (isToday?' today':'');
+      card.innerHTML = `<span>${item.label}</span><b>${item.text}</b>`;
+      grid.appendChild(card);
+    });
+
+    claimBtn.disabled = !available;
+    claimBtn.textContent = available ? 'Забрать награду' : 'Уже получено сегодня ✅';
+  }
+
+  function claimDailyReward(){
+    if(!isDailyAvailable()) return;
+    const day = nextStreakDay();
+    const reward = DAILY_REWARDS[day - 1] || DAILY_REWARDS[0];
+    // Масштабируем ману от прогресса игрока, чтобы на 2-й месяц награда оставалась актуальной
+    const scaledMana = reward.mana > 0 ? Math.max(reward.mana, Math.floor(autoRate() * 600)) : 0;
+
+    state.streakDay = day;
+    state.lastDailyDate = todayKey();
+    if(scaledMana > 0) gain(scaledMana, false);
+    if(reward.shards > 0) state.shards = (state.shards || 0) + reward.shards;
+
+    sfxReward();
+    triggerHaptic('heavy');
+    showToast(`🔥 День ${day}: получено ${scaledMana > 0 ? '+' + fmt(scaledMana) + ' маны' : '+' + reward.shards + ' ✨'}`);
+    save(true);
+    pushScore(true);
+    renderAll();
+    document.getElementById('dailyModal').classList.remove('open');
+  }
+
+  // =========================================================================
+  // 7. ОТРИСОВКА ИНТЕРФЕЙСА
+  // =========================================================================
   const manaDisplay = document.getElementById('manaDisplay');
   const rateDisplay = document.getElementById('rateDisplay');
+  const shardsDisplay = document.getElementById('shardsDisplay');
   const clickPowerDisplay = document.getElementById('clickPowerDisplay');
   const shopTab = document.getElementById('shopTab');
+  const prestigeTab = document.getElementById('prestigeTab');
   const achTab = document.getElementById('achTab');
 
   function renderShop(){
@@ -647,6 +893,82 @@
     });
   }
 
+  function renderPrestige(){
+    prestigeTab.innerHTML = '';
+    const gainShards = pendingShards();
+    const ready = canRebirth();
+
+    const card = document.createElement('div');
+    card.className = 'prestige-card';
+    card.innerHTML = `
+      <h3>✨ Перерождение Вечности</h3>
+      <p>Сбрасывает ману, шахты и обычные улучшения, но навсегда усиливает добычу за каждый Осколок (сейчас бонус: <b>+${(state.shards||0)*20}%</b>).<br>Условие: открыть «Огненные недра» и накопить от 100M маны.</p>
+      <div class="prestige-gain">Доступно при сбросе: +${fmt(gainShards)} ✨</div>
+      <button class="prestige-btn" id="doRebirthBtn" ${ready?'':'disabled'}>${ready ? 'Совершить Перерождение' : 'Накопите больше маны и откройте Недра'}</button>
+    `;
+    card.querySelector('#doRebirthBtn').addEventListener('click', doRebirth);
+    prestigeTab.appendChild(card);
+
+    const relicHeader = document.createElement('div');
+    relicHeader.className = 'mine-shop-header';
+    relicHeader.innerHTML = `<span>Зал Реликвий (навсегда)</span><span>Осколки: <b>${fmt(state.shards||0)} ✨</b></span>`;
+    prestigeTab.appendChild(relicHeader);
+
+    RELICS.forEach(r=>{
+      const lvl = relicLevel(r.id);
+      const isMax = lvl >= r.maxLevel;
+      const c = relicCost(r);
+      const canAfford = !isMax && (state.shards || 0) >= c;
+      const div = document.createElement('div');
+      div.className = 'item' + (canAfford || isMax ? '' : ' disabled');
+      div.innerHTML = `
+        <div class="item-info">
+          <div class="item-name">${r.emoji} ${r.name}</div>
+          <div class="item-desc">${r.desc}</div>
+          <div class="item-count">Уровень: ${lvl} / ${r.maxLevel}</div>
+        </div>
+        <button class="buy-btn shard-btn" ${canAfford?'':'disabled'}>${isMax ? 'МАКС' : fmt(c) + ' ✨'}</button>
+      `;
+      if(!isMax){
+        div.querySelector('.buy-btn').addEventListener('click', ()=>buyRelic(r));
+      }
+      prestigeTab.appendChild(div);
+    });
+  }
+
+  function doRebirth(){
+    if(!canRebirth()) return;
+    const reward = pendingShards();
+    state.shards = (state.shards || 0) + reward;
+    state.rebirthCount = (state.rebirthCount || 0) + 1;
+    state.mana = 0;
+    state.cycleEarned = 0;
+    state.owned = {};
+    state.extracted = {};
+    state.mineIndex = 0;
+
+    sfxReward();
+    triggerHaptic('heavy');
+    checkAchievements();
+    showToast(`✨ Перерождение завершено! Получено +${fmt(reward)} Осколков`);
+    save(true);
+    pushScore(true);
+    renderAll();
+  }
+
+  function buyRelic(r){
+    const lvl = relicLevel(r.id);
+    if(lvl >= r.maxLevel) return;
+    const c = relicCost(r);
+    if((state.shards || 0) < c) return;
+    state.shards -= c;
+    state.relics[r.id] = lvl + 1;
+    sfxBuy();
+    triggerHaptic('medium');
+    save(true);
+    renderAll();
+  }
+
   function renderMineSelector(){
     const sel = document.getElementById('mineSelector');
     sel.innerHTML = '';
@@ -658,7 +980,7 @@
       const pct = Math.floor(depletionRatio(mine)*100);
       pill.innerHTML = unlocked
         ? `<span class="mine-name">${mine.name}</span><div class="deplete-bar"><i style="width:${pct}%"></i></div>`
-        : `<span class="mine-name">🔒 ???</span><span style="font-size:.7rem;">откроется позже</span>`;
+        : `<span class="mine-name">🔒 Глубина ${i+1}</span><span style="font-size:.68rem;">истощи прошлую на 75%</span>`;
       if(unlocked){
         pill.addEventListener('click', ()=>{
           if(state.mineIndex === i) return;
@@ -690,8 +1012,14 @@
     applyMineTheme(mine);
     manaDisplay.textContent = fmt(state.mana);
     rateDisplay.textContent = fmt(autoRate());
+    if(shardsDisplay) shardsDisplay.textContent = `${fmt(state.shards || 0)} ✨`;
     clickPowerDisplay.textContent = 'Сила клика: ' + fmt(clickPower());
     if(mineStatusEl) mineStatusEl.textContent = `Добываешь: ${mine.resourceLabel}`;
+
+    const dailyBtn = document.getElementById('dailyBtn');
+    const streakBadge = document.getElementById('streakBadge');
+    if(streakBadge) streakBadge.textContent = String(state.streakDay || 1);
+    if(dailyBtn) dailyBtn.classList.toggle('pulse', isDailyAvailable());
   }
 
   function updateShopButtons(){
@@ -708,9 +1036,11 @@
     });
   }
 
-  function renderAll(){ renderMineSelector(); renderTop(); renderShop(); renderAch(); }
+  function renderAll(){ renderMineSelector(); renderTop(); renderShop(); renderPrestige(); renderAch(); }
 
-  // ---------- Actions ----------
+  // =========================================================================
+  // 8. ДЕЙСТВИЯ И КЛИКИ
+  // =========================================================================
   function buy(u){
     const c = cost(u);
     if(state.mana < c) return;
@@ -727,7 +1057,8 @@
   function gain(amount, isClick){
     if(amount <= 0) return;
     state.mana += amount;
-    state.totalEarned += amount;
+    state.cycleEarned = (state.cycleEarned || 0) + amount;
+    state.lifetimeEarned = (state.lifetimeEarned || 0) + amount;
     if(isClick) checkAchievements();
   }
 
@@ -760,7 +1091,6 @@
     setTimeout(()=>el.remove(), 860);
   }
 
-  // ---------- Click handling ----------
   function checkNewMineUnlocks(){
     for(let i=1; i<MINES.length; i++){
       if(isMineUnlocked(i) && !state.unlockedAch['mine_' + MINES[i].id]){
@@ -785,8 +1115,14 @@
     const mine = currentMine();
     const nominal = nominalClickPower(mine);
     let amount = nominal * depletionMultiplier(mine);
-    let isCrit = Math.random() < 0.08;
-    if(isCrit) amount *= (5 + Math.floor(Math.random()*6));
+
+    const critLvl = relicLevel('critMastery');
+    const critChance = 0.08 + critLvl * 0.015;
+    let isCrit = Math.random() < critChance;
+    if(isCrit){
+      const baseMul = 5 + Math.floor(Math.random()*6) + critLvl;
+      amount *= baseMul;
+    }
 
     sfxClick(isCrit);
     triggerHaptic(isCrit ? 'heavy' : 'light');
@@ -800,11 +1136,9 @@
     renderMineSelector();
   });
 
-  // ---------- Sound toggle ----------
+  // Звук и модалка дня
   const soundToggleBtn = document.getElementById('soundToggleBtn');
-  function updateSoundIcon(){
-    if(soundToggleBtn) soundToggleBtn.textContent = soundMuted ? '🔇' : '🔊';
-  }
+  function updateSoundIcon(){ if(soundToggleBtn) soundToggleBtn.textContent = soundMuted ? '🔇' : '🔊'; }
   if(soundToggleBtn){
     soundToggleBtn.addEventListener('click', ()=>{
       soundMuted = !soundMuted;
@@ -814,7 +1148,17 @@
     });
   }
 
-  // ---------- Tabs ----------
+  const dailyModal = document.getElementById('dailyModal');
+  document.getElementById('dailyBtn').addEventListener('click', ()=>{
+    renderDailyModal();
+    dailyModal.classList.add('open');
+  });
+  dailyModal.addEventListener('click', (e)=>{
+    if(e.target === dailyModal) dailyModal.classList.remove('open');
+  });
+  document.getElementById('claimDailyBtn').addEventListener('click', claimDailyReward);
+
+  // Вкладки
   const lbTab = document.getElementById('lbTab');
   const refTab = document.getElementById('refTab');
   document.querySelectorAll('.tab-btn').forEach(btn=>{
@@ -823,14 +1167,18 @@
       btn.classList.add('active');
       const tab = btn.dataset.tab;
       shopTab.style.display = tab==='shop' ? 'flex' : 'none';
+      prestigeTab.style.display = tab==='prestige' ? 'flex' : 'none';
       achTab.style.display = tab==='ach' ? 'flex' : 'none';
       lbTab.style.display = tab==='lb' ? 'flex' : 'none';
       refTab.style.display = tab==='ref' ? 'flex' : 'none';
+      if(tab==='prestige') renderPrestige();
       if(tab==='lb' && window.loadLeaderboard) window.loadLeaderboard();
     });
   });
 
-  // ---------- Bonus chest ----------
+  // =========================================================================
+  // 9. БОНУСНЫЙ СУНДУК И ОФЛАЙН-ПРОГРЕСС
+  // =========================================================================
   const eventSlot = document.getElementById('eventBannerSlot');
   let activeEvent = null;
 
@@ -846,8 +1194,9 @@
       return;
     }
     if(now >= state.nextChestAt){
-      const rateBonus = autoRate() * 15;
-      const baseBonus = 50 + state.totalEarned * 0.02;
+      const chestMul = 1 + relicLevel('chestBlessing') * 0.25;
+      const rateBonus = autoRate() * 15 * chestMul;
+      const baseBonus = (100 + (state.cycleEarned || 0) * 0.015) * chestMul;
       activeEvent = {
         type: 'chest',
         reward: Math.ceil(Math.max(rateBonus, baseBonus))
@@ -887,7 +1236,6 @@
     save(false);
   }
 
-  // ---------- Main loop ----------
   function tick(){
     MINES.forEach((mine, i)=>{
       if(!isMineUnlocked(i)) return;
@@ -900,12 +1248,12 @@
     checkNewMineUnlocks();
   }
 
-  // ---------- Offline progress ----------
   function applyOfflineProgress(){
     const now = Date.now();
+    const maxCapSec = BASE_OFFLINE_CAP_SEC + relicLevel('offlineHours') * 3600;
     const elapsedSec = Math.max(0, (now - (state.lastSeen||now))/1000);
-    const cappedSec = Math.min(elapsedSec, OFFLINE_CAP_SEC);
-    if(cappedSec <= 10) return;
+    const cappedSec = Math.min(elapsedSec, maxCapSec);
+    if(cappedSec <= 15) return;
     let totalEarned = 0;
     MINES.forEach((mine, i)=>{
       if(!isMineUnlocked(i)) return;
@@ -923,7 +1271,9 @@
     }
   }
 
-  // ---------- Leaderboard & referrals ----------
+  // =========================================================================
+  // 10. FIREBASE РЕЙТИНГ И РЕФЕРАЛЫ
+  // =========================================================================
   const firebaseConfig = {
     apiKey: "AIzaSyCdV16S2G_MweTF3_DgM0Ficjsddl5FEgU",
     authDomain: "crystal-miner-8f1d6.firebaseapp.com",
@@ -935,7 +1285,7 @@
   };
   const BOT_USERNAME = 'Crystal_miner_game_bot';
   const APP_SHORT_NAME = 'crystal_miner';
-  const REFERRAL_BONUS = 500;
+  const REFERRAL_BONUS = 2500;
 
   let db = null;
   let playerId = null;
@@ -947,9 +1297,7 @@
       firebase.initializeApp(firebaseConfig);
       db = firebase.database();
       fbReady = true;
-    }catch(e){
-      fbReady = false;
-    }
+    }catch(e){ fbReady = false; }
   }
 
   function resolvePlayerIdentity(){
@@ -986,6 +1334,7 @@
       db.ref('players/' + playerId).update({
         name: playerName.slice(0, 32),
         mana: Math.floor(state.mana),
+        shards: Math.floor(state.shards || 0),
         updatedAt: now
       });
     }catch(e){}
@@ -1002,9 +1351,7 @@
       db.ref('players').orderByChild('mana').limitToLast(10).once('value')
         .then(snap=>{
           const rows = [];
-          snap.forEach(child=>{
-            rows.push({ id: child.key, ...child.val() });
-          });
+          snap.forEach(child=>{ rows.push({ id: child.key, ...child.val() }); });
           rows.reverse();
           if(rows.length === 0){
             lbTab.innerHTML = '<div class="lb-empty">Пока никто не добыл маны — будь первым!</div>';
@@ -1024,11 +1371,20 @@
             nameSpan.className = 'lb-name';
             nameSpan.textContent = r.name || 'Игрок';
 
+            row.append(rankSpan, nameSpan);
+
+            if(r.shards && r.shards > 0){
+              const badge = document.createElement('span');
+              badge.className = 'lb-badge';
+              badge.textContent = `✨${fmt(r.shards)}`;
+              row.appendChild(badge);
+            }
+
             const manaSpan = document.createElement('span');
             manaSpan.className = 'lb-mana';
             manaSpan.textContent = fmt(r.mana || 0);
+            row.appendChild(manaSpan);
 
-            row.append(rankSpan, nameSpan, manaSpan);
             lbTab.appendChild(row);
           });
         })
@@ -1079,7 +1435,7 @@
         state.referralProcessed = true;
         save(true);
         gain(REFERRAL_BONUS, false);
-        showToast(`Бонус за переход по ссылке друга: +${REFERRAL_BONUS} маны`);
+        showToast(`Бонус за переход по ссылке друга: +${fmt(REFERRAL_BONUS)} маны`);
         renderTop();
         db.ref('players/' + startParam + '/pendingBonus').transaction(cur => (cur||0) + REFERRAL_BONUS);
         db.ref('players/' + startParam + '/referralCount').transaction(cur => (cur||0) + 1);
@@ -1106,7 +1462,9 @@
     }catch(e){}
   }
 
-  // ---------- Init ----------
+  // =========================================================================
+  // 11. ИНИЦИАЛИЗАЦИЯ
+  // =========================================================================
   function initTelegram(){
     try{
       const tg = window.Telegram && window.Telegram.WebApp;
@@ -1141,6 +1499,14 @@
       handleReferralOnFirstLaunch();
       checkPendingBonus();
       pushScore(true);
+
+      // Если доступен ежедневный бонус — мягко подсказываем через 1.5 сек
+      if(isDailyAvailable()){
+        setTimeout(()=>{
+          renderDailyModal();
+          dailyModal.classList.add('open');
+        }, 1200);
+      }
 
       setInterval(tick, 100);
       setInterval(()=>{
