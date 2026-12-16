@@ -92,13 +92,131 @@
     align-items:center; padding:6px 14px 24px; max-width:480px; margin:0 auto; width:100%;
   }
 
+  /* =========================================================================
+     КАРУСЕЛЬ ЭТАПОВ (5 ГЛУБИН)
+     ========================================================================= */
+  .carousel-shell{
+    width:100%;
+    position:relative;
+    margin-bottom:4px;
+  }
+  .carousel-row{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    width:100%;
+  }
+  .nav-arrow{
+    flex-shrink:0;
+    width:30px; height:46px;
+    border-radius:10px;
+    border:1px solid var(--panel-border);
+    background:var(--panel);
+    color:var(--gold);
+    font-size:1.15rem;
+    font-weight:700;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition: opacity .2s, transform .1s, border-color .2s;
+  }
+  .nav-arrow:active:not(:disabled){ transform:scale(.92); }
+  .nav-arrow:disabled{ opacity:.28; cursor:default; color:var(--sub); }
+
+  .mine-selector{
+    flex:1;
+    display:flex;
+    gap:10px;
+    overflow-x:auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    padding:2px 18%;
+    scrollbar-width:none;
+  }
+  .mine-selector::-webkit-scrollbar{ display:none; }
+
+  .mine-pill{
+    flex:0 0 82%;
+    scroll-snap-align: center;
+    border-radius:14px;
+    border:1px solid var(--panel-border);
+    background:var(--panel);
+    padding:8px 12px;
+    text-align:center;
+    cursor:pointer;
+    font-size:.78rem;
+    color:var(--sub);
+    transform: scale(0.92);
+    opacity: 0.65;
+    transition: transform .3s ease, opacity .3s ease, border-color .3s ease, box-shadow .3s ease;
+  }
+  .mine-pill.active{
+    transform: scale(1);
+    opacity: 1;
+    border-color:var(--mine-color, var(--gold));
+    color:var(--text);
+    box-shadow:0 4px 16px rgba(0,0,0,.45), 0 0 12px rgba(255,209,102,.18);
+  }
+  .mine-pill.locked{
+    opacity:.48;
+    cursor:default;
+  }
+  .mine-pill.locked.active{
+    opacity:.75;
+    border-color:var(--panel-border);
+  }
+  .mine-stage-tag{
+    display:inline-block;
+    font-size:.66rem;
+    text-transform:uppercase;
+    letter-spacing:.6px;
+    color:var(--mine-color, var(--accent2));
+    font-weight:700;
+    margin-bottom:2px;
+  }
+  .mine-pill .mine-name{
+    font-weight:700;
+    font-size:.86rem;
+    display:block;
+    margin-bottom:5px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .deplete-bar{ height:6px; border-radius:4px; background:rgba(0,0,0,.4); overflow:hidden; margin-top:2px; }
+  .deplete-bar i{ display:block; height:100%; background:var(--mine-color, var(--gold)); transition: width .25s ease; }
+
+  .carousel-dots{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:6px;
+    margin-top:6px;
+  }
+  .c-dot{
+    width:7px; height:7px;
+    border-radius:99px;
+    background:rgba(255,255,255,.22);
+    border:none;
+    padding:0;
+    cursor:pointer;
+    transition: width .28s ease, background-color .28s ease;
+  }
+  .c-dot.active{
+    width:20px;
+    background:var(--gold);
+    box-shadow:0 0 8px rgba(255,209,102,.6);
+  }
+  .c-dot.locked{
+    background:rgba(255,255,255,.1);
+  }
+
   .crystal-zone{
     position:relative; z-index:3;
-    width:204px; height:204px; margin:4px auto 2px;
+    width:196px; height:196px; margin:2px auto;
     display:flex; align-items:center; justify-content:center; touch-action:none;
   }
   .crystal-aura{
-    position:absolute; z-index:1; width:184px; height:184px; border-radius:50%;
+    position:absolute; z-index:1; width:178px; height:178px; border-radius:50%;
     background:radial-gradient(circle, var(--glow) 0%, transparent 68%);
     opacity:0.65; pointer-events:none;
     animation: auraPulse 3.2s ease-in-out infinite;
@@ -110,7 +228,7 @@
   }
   #crystal{
     position:relative; z-index:4;
-    width:154px; height:154px; cursor:pointer;
+    width:148px; height:148px; cursor:pointer;
     filter:drop-shadow(0 0 22px var(--glow));
     transition: transform .07s ease, filter .6s ease;
     touch-action: none;
@@ -131,18 +249,6 @@
 
   .stats-row{ text-align:center; color:var(--sub); font-size:.82rem; margin-bottom:4px; }
 
-  .mine-selector{ display:flex; gap:8px; width:100%; overflow-x:auto; padding-bottom:6px; scrollbar-width:none; }
-  .mine-selector::-webkit-scrollbar{ display:none; }
-  .mine-pill{
-    flex:0 0 auto; min-width:112px; border-radius:12px; border:1px solid var(--panel-border); background:var(--panel);
-    padding:7px 10px; text-align:center; cursor:pointer; font-size:.76rem; color:var(--sub);
-    transition: border-color .25s, background-color .4s;
-  }
-  .mine-pill.active{ border-color:var(--mine-color, var(--gold)); color:var(--text); box-shadow:0 0 12px rgba(0,0,0,.35); }
-  .mine-pill.locked{ opacity:.45; cursor:default; }
-  .mine-pill .mine-name{ font-weight:700; display:block; margin-bottom:4px; white-space:nowrap; }
-  .deplete-bar{ height:5px; border-radius:3px; background:rgba(0,0,0,.35); overflow:hidden; margin-top:2px; }
-  .deplete-bar i{ display:block; height:100%; background:var(--mine-color, var(--gold)); transition: width .25s ease; }
   .mine-shop-header{ width:100%; font-size:.83rem; color:var(--sub); margin:4px 0 2px; display:flex; justify-content:space-between; }
   .mine-shop-header b{ color:var(--text); }
 
@@ -373,7 +479,15 @@
 </header>
 
 <main>
-  <div class="mine-selector" id="mineSelector"></div>
+  <!-- Карусель 5 этапов (глубин) -->
+  <div class="carousel-shell">
+    <div class="carousel-row">
+      <button class="nav-arrow" id="prevMineBtn" aria-label="Предыдущий этап">‹</button>
+      <div class="mine-selector" id="mineSelector"></div>
+      <button class="nav-arrow" id="nextMineBtn" aria-label="Следующий этап">›</button>
+    </div>
+    <div class="carousel-dots" id="carouselDots"></div>
+  </div>
 
   <div class="crystal-zone" id="crystalZone">
     <div class="crystal-aura"></div>
@@ -408,7 +522,7 @@
   <div class="lb-list" id="lbTab" style="display:none;"><div class="lb-empty">Загрузка рейтинга…</div></div>
   <div class="ref-box" id="refTab" style="display:none;">
     <div class="ref-card">
-      <p>Пригласи друга — вы оба получите <b style="color:var(--gold)">+2 500 маны</b>, когда он впервые откроет игру по твоей ссылке.</p>
+      <p>Пригласи друга — вы оба получите <b style="color:var(--gold)">+5 ✨ Осколков Вечности</b>, когда он впервые откроет игру по твоей ссылке!</p>
       <div class="ref-link-row">
         <input type="text" id="refLinkInput" readonly>
         <button class="ref-btn" id="refCopyBtn">Копировать</button>
@@ -453,7 +567,8 @@
 (function(){
   "use strict";
 
-  const GAME_VERSION = 5;
+  const GAME_VERSION = 6;
+  const CHANNEL_URL = 'https://t.me/CryptoBear7';
 
   const MINES = [
     {
@@ -574,21 +689,26 @@
     { id:'a11', name:'Любимчик Фортуны', desc:'Прокрутить Колесо Фортуны 10 раз', check:s=>(s.wheelSpins||0)>=10 },
   ];
 
-  // =========================================================================
-  // ЗАДАНИЯ (КВЕСТЫ)
-  // =========================================================================
   const DAILY_QUESTS = [
     { id:'dq_taps', name:'Упорный шахтёр', desc:'Сделай 250 тапов по кристаллу', target:250, field:'dailyTaps', rewardType:'mana', baseMana:2000, rateSec:400, emoji:'⛏️' },
     { id:'dq_wheel', name:'Испытай судьбу', desc:'Прокрути Колесо Фортуны 1 раз', target:1, field:'dailySpins', rewardType:'mana', baseMana:3500, rateSec:600, emoji:'🎡' },
     { id:'dq_chests', name:'Ловец удачи', desc:'Поймай 2 бонусных сундука', target:2, field:'dailyChests', rewardType:'shard', shards:1, emoji:'🎁' },
   ];
 
-  // Партнёрские и социальные задания (сюда легко добавлять каналы рекламодателей)
   const SOCIAL_QUESTS = [
+    {
+      id:'sq_our_channel',
+      name:'Официальный канал @CryptoBear7',
+      desc:'Подпишись на наш канал с новостями, промокодами и обновлениями',
+      url: CHANNEL_URL,
+      rewardType:'shard',
+      shards:2,
+      emoji:'💎'
+    },
     {
       id:'sq_bot_news',
       name:'Официальный бот игры',
-      desc:'Открой бота @Crystal_miner_game_bot и проверь новости',
+      desc:'Открой бота @Crystal_miner_game_bot и проверь меню',
       url:'https://t.me/Crystal_miner_game_bot',
       rewardType:'shard',
       shards:1,
@@ -632,8 +752,8 @@
     { id:'shard_3',    label:'ДЖЕКПОТ +3 ✨', color:'#d49b1a', textColor:'#1a1333', weight:3 },
   ];
 
-  const SAVE_KEY = 'crystal_miner_save_v5';
-  const LEGACY_KEYS = ['crystal_miner_save_v4', 'crystal_miner_save_v3', 'crystal_miner_save_v2', 'crystal_miner_save_v1'];
+  const SAVE_KEY = 'crystal_miner_save_v6';
+  const LEGACY_KEYS = ['crystal_miner_save_v5', 'crystal_miner_save_v4', 'crystal_miner_save_v3', 'crystal_miner_save_v2', 'crystal_miner_save_v1'];
   const BASE_OFFLINE_CAP_SEC = 4 * 3600;
   const OFFLINE_RATE_MULTIPLIER = 0.5;
   const CHEST_MIN_MS = 3 * 60 * 1000;
@@ -971,6 +1091,120 @@
   }
 
   // =========================================================================
+  // КАРУСЕЛЬ ГЛУБИН (СВАЙП + СТРЕЛКИ + ТОЧКИ)
+  // =========================================================================
+  let isProgrammaticScroll = false;
+  let scrollEndTimer = null;
+
+  function selectMine(index, smoothScroll){
+    if(index < 0 || index >= MINES.length) return;
+    if(!isMineUnlocked(index)){
+      showToast(`🔒 Истощи «${MINES[index - 1].name}» на 75%`);
+      scrollToMineCard(state.mineIndex, true);
+      return;
+    }
+    if(state.mineIndex !== index){
+      state.mineIndex = index;
+      triggerHaptic('light');
+      save(false);
+    }
+    updateCarouselActiveVisuals();
+    renderTop();
+    renderShop();
+    if(smoothScroll) scrollToMineCard(index, true);
+  }
+
+  function scrollToMineCard(index, smooth){
+    const sel = document.getElementById('mineSelector');
+    if(!sel || !sel.children[index]) return;
+    isProgrammaticScroll = true;
+    const card = sel.children[index];
+    const targetLeft = card.offsetLeft - (sel.clientWidth - card.offsetWidth) / 2;
+    sel.scrollTo({ left: targetLeft, behavior: smooth ? 'smooth' : 'auto' });
+    setTimeout(()=>{ isProgrammaticScroll = false; }, 380);
+  }
+
+  function updateCarouselActiveVisuals(){
+    const sel = document.getElementById('mineSelector');
+    const dotsWrap = document.getElementById('carouselDots');
+    const prevBtn = document.getElementById('prevMineBtn');
+    const nextBtn = document.getElementById('nextMineBtn');
+    if(!sel) return;
+
+    Array.from(sel.children).forEach((pill, i)=>{
+      pill.classList.toggle('active', i === state.mineIndex);
+      const bar = pill.querySelector('.deplete-bar i');
+      if(bar) bar.style.width = Math.floor(depletionRatio(MINES[i]) * 100) + '%';
+    });
+
+    if(dotsWrap){
+      Array.from(dotsWrap.children).forEach((dot, i)=>{
+        dot.classList.toggle('active', i === state.mineIndex);
+        dot.classList.toggle('locked', !isMineUnlocked(i));
+      });
+    }
+
+    if(prevBtn) prevBtn.disabled = state.mineIndex <= 0;
+    if(nextBtn) nextBtn.disabled = state.mineIndex >= MINES.length - 1 || !isMineUnlocked(state.mineIndex + 1);
+  }
+
+  function buildMineCarousel(){
+    const sel = document.getElementById('mineSelector');
+    const dotsWrap = document.getElementById('carouselDots');
+    if(!sel || !dotsWrap) return;
+
+    sel.innerHTML = '';
+    dotsWrap.innerHTML = '';
+
+    MINES.forEach((mine, i)=>{
+      const unlocked = isMineUnlocked(i);
+      const pill = document.createElement('div');
+      pill.className = 'mine-pill' + (i===state.mineIndex ? ' active' : '') + (unlocked ? '' : ' locked');
+      pill.style.setProperty('--mine-color', mine.color);
+      const pct = Math.floor(depletionRatio(mine)*100);
+      pill.innerHTML = unlocked
+        ? `<span class="mine-stage-tag">Глубина ${i+1} из ${MINES.length} • ${pct}%</span><span class="mine-name">${mine.name}</span><div class="deplete-bar"><i style="width:${pct}%"></i></div>`
+        : `<span class="mine-stage-tag">Этап ${i+1} • Закрыто</span><span class="mine-name">🔒 ${mine.name}</span><span style="font-size:.69rem;">истощи прошлую на 75%</span>`;
+
+      pill.addEventListener('click', ()=>selectMine(i, true));
+      sel.appendChild(pill);
+
+      const dot = document.createElement('button');
+      dot.className = 'c-dot' + (i===state.mineIndex ? ' active' : '') + (unlocked ? '' : ' locked');
+      dot.setAttribute('aria-label', mine.name);
+      dot.addEventListener('click', ()=>selectMine(i, true));
+      dotsWrap.appendChild(dot);
+    });
+
+    // Обработка свайпа пальцем по карусели
+    sel.onscroll = ()=>{
+      if(isProgrammaticScroll) return;
+      clearTimeout(scrollEndTimer);
+      scrollEndTimer = setTimeout(()=>{
+        const center = sel.scrollLeft + sel.clientWidth / 2;
+        let closestIdx = 0;
+        let minDist = Infinity;
+        Array.from(sel.children).forEach((card, idx)=>{
+          const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+          const dist = Math.abs(center - cardCenter);
+          if(dist < minDist){ minDist = dist; closestIdx = idx; }
+        });
+        if(closestIdx !== state.mineIndex){
+          selectMine(closestIdx, true);
+        }
+      }, 110);
+    };
+
+    const prevBtn = document.getElementById('prevMineBtn');
+    const nextBtn = document.getElementById('nextMineBtn');
+    if(prevBtn) prevBtn.onclick = ()=>selectMine(state.mineIndex - 1, true);
+    if(nextBtn) nextBtn.onclick = ()=>selectMine(state.mineIndex + 1, true);
+
+    updateCarouselActiveVisuals();
+    requestAnimationFrame(()=>scrollToMineCard(state.mineIndex, false));
+  }
+
+  // =========================================================================
   // ЕЖЕДНЕВНАЯ СЕРИЯ
   // =========================================================================
   function todayKey(){
@@ -1266,7 +1500,6 @@
     ensureDailyQuestReset();
     container.innerHTML = '';
 
-    // 1. Ежедневные задания
     const hDaily = document.createElement('div');
     hDaily.className = 'mine-shop-header';
     hDaily.innerHTML = `<span>Ежедневные задания</span><span>Сброс в 00:00</span>`;
@@ -1298,7 +1531,6 @@
       container.appendChild(row);
     });
 
-    // 2. Социальные и партнёрские задания
     const hSocial = document.createElement('div');
     hSocial.className = 'mine-shop-header';
     hSocial.innerHTML = `<span>Сообщество и партнёры</span><span>Бонусы</span>`;
@@ -1331,7 +1563,6 @@
       container.appendChild(row);
     });
 
-    // 3. Вехи Хранителя
     const hMile = document.createElement('div');
     hMile.className = 'mine-shop-header';
     hMile.innerHTML = `<span>Испытания Хранителя</span><span>Осколки</span>`;
@@ -1483,31 +1714,6 @@
     renderAll();
   }
 
-  function renderMineSelector(){
-    const sel = document.getElementById('mineSelector');
-    sel.innerHTML = '';
-    MINES.forEach((mine, i)=>{
-      const unlocked = isMineUnlocked(i);
-      const pill = document.createElement('div');
-      pill.className = 'mine-pill' + (i===state.mineIndex ? ' active' : '') + (unlocked ? '' : ' locked');
-      pill.style.setProperty('--mine-color', mine.color);
-      const pct = Math.floor(depletionRatio(mine)*100);
-      pill.innerHTML = unlocked
-        ? `<span class="mine-name">${mine.name}</span><div class="deplete-bar"><i style="width:${pct}%"></i></div>`
-        : `<span class="mine-name">🔒 Глубина ${i+1}</span><span style="font-size:.68rem;">истощи прошлую на 75%</span>`;
-      if(unlocked){
-        pill.addEventListener('click', ()=>{
-          if(state.mineIndex === i) return;
-          state.mineIndex = i;
-          triggerHaptic('light');
-          save(false);
-          renderAll();
-        });
-      }
-      sel.appendChild(pill);
-    });
-  }
-
   function renderAch(){
     achTab.innerHTML = '';
     ACHIEVEMENTS.forEach(a=>{
@@ -1567,7 +1773,7 @@
     });
   }
 
-  function renderAll(){ renderMineSelector(); renderTop(); renderShop(); renderQuests(); renderPrestige(); renderAch(); }
+  function renderAll(){ buildMineCarousel(); renderTop(); renderShop(); renderQuests(); renderPrestige(); renderAch(); }
 
   function buy(u){
     const c = cost(u);
@@ -1620,13 +1826,16 @@
   }
 
   function checkNewMineUnlocks(){
+    let unlockedAny = false;
     for(let i=1; i<MINES.length; i++){
       if(isMineUnlocked(i) && !state.unlockedAch['mine_' + MINES[i].id]){
         state.unlockedAch['mine_' + MINES[i].id] = true;
+        unlockedAny = true;
         sfxReward();
         showToast(`🗺️ Открыта новая локация: ${MINES[i].name}!`);
       }
     }
+    if(unlockedAny) buildMineCarousel();
   }
 
   const crystal = document.getElementById('crystal');
@@ -1664,7 +1873,7 @@
     spawnFloatText(x, y, (isCrit?'КРИТ! +':'+') + fmt(amount), isCrit);
     renderTop();
     updateShopButtons();
-    renderMineSelector();
+    updateCarouselActiveVisuals();
     if(questsTab.style.display === 'flex' && state.dailyTaps <= 250) renderQuests();
   });
 
@@ -1826,7 +2035,7 @@
   };
   const BOT_USERNAME = 'Crystal_miner_game_bot';
   const APP_SHORT_NAME = 'crystal_miner';
-  const REFERRAL_BONUS = 2500;
+  const REFERRAL_SHARDS = 5;
 
   let db = null;
   let playerId = null;
@@ -1951,7 +2160,7 @@
 
     const shareBtn = document.getElementById('refShareBtn');
     if(shareBtn) shareBtn.onclick = ()=>{
-      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Присоединяйся к добыче кристаллов! 💎')}`;
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Присоединяйся к добыче кристаллов! За вход по ссылке получишь +5 ✨ Осколков Вечности 💎')}`;
       const tg = window.Telegram && window.Telegram.WebApp;
       if(tg && tg.openTelegramLink){ tg.openTelegramLink(shareUrl); }
       else{ window.open(shareUrl, '_blank'); }
@@ -1977,11 +2186,13 @@
       const startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
       if(startParam && String(startParam) !== playerId && !state.referralProcessed){
         state.referralProcessed = true;
+        state.shards = (state.shards || 0) + REFERRAL_SHARDS;
         save(true);
-        gain(REFERRAL_BONUS, false);
-        showToast(`Бонус за переход по ссылке друга: +${fmt(REFERRAL_BONUS)} маны`);
+        pushScore(true);
+        sfxReward();
+        showToast(`🎁 Бонус за переход по ссылке друга: +${REFERRAL_SHARDS} ✨ Осколков!`);
         renderTop();
-        db.ref('players/' + startParam + '/pendingBonus').transaction(cur => (cur||0) + REFERRAL_BONUS);
+        db.ref('players/' + startParam + '/pendingShards').transaction(cur => (cur||0) + REFERRAL_SHARDS);
         db.ref('players/' + startParam + '/referralCount').transaction(cur => (cur||0) + 1);
       }
     }catch(e){}
@@ -1990,16 +2201,17 @@
   function checkPendingBonus(){
     if(!fbReady || !playerId) return;
     try{
-      const ref = db.ref('players/' + playerId + '/pendingBonus');
-      ref.once('value').then(snap=>{
+      const shardRef = db.ref('players/' + playerId + '/pendingShards');
+      shardRef.once('value').then(snap=>{
         const amount = snap.val();
         if(amount && amount > 0){
-          gain(amount, false);
+          state.shards = (state.shards || 0) + amount;
           sfxReward();
-          showToast(`Друг перешёл по твоей ссылке! +${fmt(amount)} маны`);
+          showToast(`🤝 Друг перешёл по твоей ссылке! +${amount} ✨ Осколков!`);
           renderTop();
           save(true);
-          ref.set(0);
+          pushScore(true);
+          shardRef.set(0);
           renderReferralCard();
         }
       }).catch(()=>{});
@@ -2052,7 +2264,7 @@
       setInterval(()=>{
         renderTop();
         updateShopButtons();
-        renderMineSelector();
+        updateCarouselActiveVisuals();
         if(wheelModal.classList.contains('open')) updateWheelUI();
       }, 300);
       setInterval(maybeSpawnEvent, 4000);
