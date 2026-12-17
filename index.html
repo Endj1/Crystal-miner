@@ -523,40 +523,11 @@
     font-size:1.1rem; box-shadow:0 0 10px rgba(0,0,0,.6);
   }
   .wheel-timer{ font-size:.8rem; color:var(--accent2); margin-bottom:8px; font-weight:600; }
-
-  .splash{
-    position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:18px; background:radial-gradient(circle at 50% 30%, #231647, #0f0b1e 75%); padding:24px; text-align:center;
-    transition:opacity .35s ease;
-  }
-  .splash.hidden{ opacity:0; pointer-events:none; }
-  .splash svg{ width:140px; height:140px; filter:drop-shadow(0 0 25px rgba(155,107,255,.75)); }
-  .splash h2{ margin:0; font-size:1.6rem; color:var(--gold); text-shadow:0 0 14px rgba(255,209,102,.4); }
-  .splash p{ margin:0; max-width:300px; color:var(--sub); font-size:.9rem; line-height:1.4; }
-  .start-btn{
-    margin-top:8px; border:none; border-radius:14px; padding:14px 36px; font-size:1.05rem; font-weight:700;
-    background:linear-gradient(135deg, var(--gold), #ff9f4d); color:#1a1333; cursor:pointer;
-    box-shadow:0 0 20px rgba(255,209,102,.4);
-  }
 </style>
 </head>
 <body>
 
 <div class="ambient-layer" id="ambientLayer"></div>
-
-<div class="splash" id="splashScreen">
-  <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <polygon points="100,10 160,70 140,180 60,180 40,70" fill="#9b6bff" stroke="#e5d4ff" stroke-width="3"/>
-    <polygon points="100,10 160,70 100,100" fill="#d4b8ff"/>
-    <polygon points="100,10 40,70 100,100" fill="#b48cff"/>
-    <polygon points="160,70 140,180 100,100" fill="#7c4dff"/>
-    <polygon points="40,70 60,180 100,100" fill="#5a2a8a"/>
-    <polygon points="60,180 140,180 100,100" fill="#6a38b8"/>
-  </svg>
-  <h2>Хранитель Кристаллов</h2>
-  <p>Исследуй 5 магических глубин, собирай Осколки Вечности и покоряй вершину рейтинга</p>
-  <button class="start-btn" id="startGameBtn">Начать игру</button>
-</div>
 
 <header>
   <div class="header-top">
@@ -2610,16 +2581,7 @@
     updateSoundIcon();
     applyMineTheme(currentMine());
 
-    const splash = document.getElementById('splashScreen');
-    const startBtn = document.getElementById('startGameBtn');
-
     function startGame(){
-      triggerHaptic('light');
-      sfxClick(false);
-
-      splash.classList.add('hidden');
-      setTimeout(()=>{ splash.style.display = 'none'; }, 380);
-
       applyOfflineProgress();
       renderAll();
       renderReferralCard();
@@ -2646,7 +2608,7 @@
       setInterval(()=>pushScore(false), 15000);
     }
 
-    startBtn.addEventListener('click', startGame, { once: true });
+    startGame();
     window.addEventListener('visibilitychange', ()=>{
       if(document.hidden){
         save(true);
