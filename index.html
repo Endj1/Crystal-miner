@@ -35,21 +35,10 @@
   body::before{ content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:10; background:var(--bg); transition: background-color 0.6s ease; }
 
   .ambient-layer{ position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
-  .particle{
-    position:absolute; border-radius:50%; opacity:0;
-    animation: floatParticle var(--dur, 7s) linear infinite;
-    animation-delay: var(--delay, 0s);
-  }
-  @keyframes floatParticle{
-    0%{ opacity:0; transform:translateY(0) translateX(0) scale(0.7); }
-    20%{ opacity:var(--max-op, 0.6); }
-    80%{ opacity:var(--max-op, 0.6); }
-    100%{ opacity:0; transform:translateY(var(--dy, -140px)) translateX(var(--dx, 18px)) scale(1.1); }
-  }
 
   header{
     position:sticky; top:env(safe-area-inset-top,0px); z-index:15;
-    padding:10px 12px 8px; text-align:center;
+    padding:14px 12px 8px; text-align:center;
     background:linear-gradient(180deg, var(--bg) 78%, transparent);
     width:100%;
   }
@@ -398,11 +387,22 @@
   .lb-list{ width:100%; display:flex; flex-direction:column; gap:8px; }
   .lb-row{ display:flex; align-items:center; gap:10px; background:var(--panel); border:1px solid var(--panel-border); border-radius:12px; padding:9px 14px; font-size:.86rem; }
   .lb-row.me{ border-color:var(--gold); background:rgba(255,209,102,.1); }
-  .lb-rank{ width:24px; font-weight:700; color:var(--accent2); }
+  .lb-row.top1{ border-color:#ffd166; background:rgba(255,209,102,.14); }
+  .lb-row.top2{ border-color:#c0c0c0; background:rgba(192,192,192,.10); }
+  .lb-row.top3{ border-color:#cd7f32; background:rgba(205,127,50,.10); }
+  .lb-rank{ width:24px; font-weight:700; color:var(--accent2); text-align:center; }
   .lb-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lb-league-tag{ font-size:.74rem; opacity:.9; margin-left:4px; }
   .lb-badge{ font-size:.75rem; color:var(--gold); background:rgba(255,209,102,.15); padding:2px 6px; border-radius:6px; }
   .lb-mana{ color:var(--gold); font-weight:700; }
   .lb-empty{ color:var(--sub); font-size:.85rem; text-align:center; padding:20px 0; }
+  .my-league-card{
+    background:linear-gradient(135deg, rgba(45,28,88,.92), rgba(20,14,42,.95));
+    border:1px solid var(--gold); border-radius:14px; padding:11px 14px;
+    margin-bottom:4px; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .my-league-title{ font-size:.9rem; font-weight:800; color:var(--gold); }
+  .my-league-sub{ font-size:.75rem; color:var(--sub); margin-top:2px; }
 
   .ref-box{ width:100%; display:flex; flex-direction:column; gap:12px; }
   .ref-card{ background:var(--panel); border:1px solid var(--panel-border); border-radius:14px; padding:14px; }
@@ -523,25 +523,74 @@
     font-size:1.1rem; box-shadow:0 0 10px rgba(0,0,0,.6);
   }
   .wheel-timer{ font-size:.8rem; color:var(--accent2); margin-bottom:8px; font-weight:600; }
+
+  /* Новогодний стиль */
+  .ny-garland{
+    position:fixed; top:env(safe-area-inset-top,0px); left:0; right:0;
+    height:18px; z-index:25; pointer-events:none;
+    display:flex; justify-content:space-around; align-items:flex-start;
+    overflow:hidden;
+  }
+  .ny-bulb{
+    width:8px; height:10px; border-radius:50% 50% 60% 60%;
+    margin-top:2px;
+    animation: nyBlink 1.8s infinite alternate ease-in-out;
+  }
+  .ny-bulb:nth-child(4n+1){ background:#ff5d7a; box-shadow:0 0 8px #ff5d7a; animation-delay:0s; }
+  .ny-bulb:nth-child(4n+2){ background:#ffd166; box-shadow:0 0 8px #ffd166; animation-delay:0.45s; }
+  .ny-bulb:nth-child(4n+3){ background:#5ad1ff; box-shadow:0 0 8px #5ad1ff; animation-delay:0.9s; }
+  .ny-bulb:nth-child(4n+4){ background:#4cd964; box-shadow:0 0 8px #4cd964; animation-delay:1.35s; }
+  @keyframes nyBlink{
+    0%{ opacity:0.45; transform:scale(0.9); }
+    100%{ opacity:1; transform:scale(1.1); }
+  }
+
+  .snowflake{
+    position:absolute; top:-20px; color:#fff; user-select:none; pointer-events:none;
+    text-shadow:0 0 6px rgba(180,230,255,0.8);
+    animation: snowFall var(--dur, 8s) linear infinite;
+    animation-delay: var(--delay, 0s);
+    opacity: var(--op, 0.75);
+  }
+  @keyframes snowFall{
+    0%{ transform:translateY(-20px) translateX(0) rotate(0deg); }
+    50%{ transform:translateY(50vh) translateX(var(--sway, 18px)) rotate(180deg); }
+    100%{ transform:translateY(105vh) translateX(0) rotate(360deg); }
+  }
+
+  .santa-hat{
+    position:absolute;
+    top:4px; left:50%;
+    transform:translateX(-46%) rotate(-12deg);
+    width:82px; height:64px;
+    z-index:5; pointer-events:none;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,0.45));
+  }
 </style>
 </head>
 <body>
 
 <div class="ambient-layer" id="ambientLayer"></div>
 
+<div class="ny-garland" aria-hidden="true">
+  <span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span>
+  <span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span>
+  <span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span>
+</div>
+
 <header>
   <div class="header-top">
     <div class="header-actions">
       <button class="icon-btn gold" id="dailyBtn">🔥 <span id="streakBadge">1</span>д</button>
     </div>
-    <h1>Хранитель Кристаллов</h1>
+    <h1>🎄 Хранитель Кристаллов</h1>
     <div class="header-actions">
       <button class="icon-btn sq" id="soundToggleBtn" aria-label="Звук">🔊</button>
     </div>
   </div>
   <div class="resource-bar">
     <div>Мана: <b id="manaDisplay">0</b></div>
-    <div>В сек: <b id="rateDisplay">0</b></div>
+    <div>В час: <b id="rateDisplay">0</b></div>
     <div>Осколки: <b class="shards-pill" id="shardsDisplay">0 ✨</b></div>
     <span class="boost-pill" id="activeBoostPill" style="display:none;">⚡ ×2 (00:00)</span>
   </div>
@@ -581,6 +630,11 @@
       <polygon id="cMidLeft" points="40,70 60,180 100,100" fill="#5a2a8a"/>
       <polygon id="cBottom" points="60,180 140,180 100,100" fill="#6a38b8"/>
       <polyline points="40,70 100,100 160,70 M100,10 100,100 M60,180 100,100 140,180" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
+    </svg>
+    <svg class="santa-hat" viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M18,68 C22,22 62,8 92,38 C100,46 104,54 106,58 L92,62 C82,42 58,34 40,68 Z" fill="#e63946" stroke="#a4161a" stroke-width="2"/>
+      <rect x="10" y="60" width="66" height="18" rx="9" fill="#f8f9fa" stroke="#dee2e6" stroke-width="2"/>
+      <circle cx="103" cy="59" r="10" fill="#f8f9fa" stroke="#dee2e6" stroke-width="2"/>
     </svg>
   </div>
   <div class="stats-row" id="clickPowerDisplay">Сила клика: 1</div>
@@ -668,7 +722,7 @@
 
   const GAME_VERSION = 7;
   const CHANNEL_URL = 'https://t.me/Crystal_miner7';
-  const BACKEND_URL = 'https://crystal-miner-bot.onrender.com'; // URL вашего Flask-сервера на Render
+  const BACKEND_URL = 'https://crystal-miner-bot.onrender.com';
 
   const MINES = [
     {
@@ -778,12 +832,13 @@
   const STARS_ITEMS = [
     {
       id: 'stars_shards_5',
-      name: 'Мешочек Осколков (+5 ✨)',
-      desc: 'Навсегда усиливает добычу на +100% и открывает доступ к Реликвиям',
+      name: 'Мешочек Усиления (×2 на 24ч)',
+      desc: 'Удваивает всю добычу (+100%) на 24 часа',
       stars: 80,
       emoji: '✨',
-      rewardType: 'shards',
-      amount: 5
+      rewardType: 'boost',
+      mul: 2,
+      sec: 24 * 60 * 60
     },
     {
       id: 'stars_shards_20',
@@ -975,28 +1030,18 @@
     const layer = document.getElementById('ambientLayer');
     if(!layer) return;
     layer.innerHTML = '';
-    for(let i = 0; i < 18; i++){
-      const p = document.createElement('span');
-      p.className = 'particle';
-      const size = (2 + Math.random() * 3.5).toFixed(1) + 'px';
-      p.style.width = size;
-      p.style.height = size;
-      p.style.left = (Math.random() * 100).toFixed(1) + '%';
-      p.style.background = theme.particleColor;
-      p.style.boxShadow = `0 0 6px ${theme.particleColor}`;
-      p.style.setProperty('--dur', (5 + Math.random() * 6).toFixed(1) + 's');
-      p.style.setProperty('--delay', (-Math.random() * 8).toFixed(1) + 's');
-      p.style.setProperty('--max-op', (0.35 + Math.random() * 0.4).toFixed(2));
-      p.style.setProperty('--dx', ((Math.random() - 0.5) * 45).toFixed(0) + 'px');
-
-      if(theme.particleDir === 'down'){
-        p.style.top = (Math.random() * 45).toFixed(1) + '%';
-        p.style.setProperty('--dy', (140 + Math.random() * 120).toFixed(0) + 'px');
-      }else{
-        p.style.top = (55 + Math.random() * 45).toFixed(1) + '%';
-        p.style.setProperty('--dy', (-140 - Math.random() * 120).toFixed(0) + 'px');
-      }
-      layer.appendChild(p);
+    const flakes = ['❄', '❅', '•', '·'];
+    for(let i = 0; i < 28; i++){
+      const s = document.createElement('span');
+      s.className = 'snowflake';
+      s.textContent = flakes[i % flakes.length];
+      s.style.left = (Math.random() * 100).toFixed(1) + '%';
+      s.style.fontSize = (9 + Math.random() * 13).toFixed(0) + 'px';
+      s.style.setProperty('--dur', (6 + Math.random() * 8).toFixed(1) + 's');
+      s.style.setProperty('--delay', (-Math.random() * 12).toFixed(1) + 's');
+      s.style.setProperty('--sway', ((Math.random() - 0.5) * 44).toFixed(0) + 'px');
+      s.style.setProperty('--op', (0.35 + Math.random() * 0.55).toFixed(2));
+      layer.appendChild(s);
     }
   }
 
@@ -1616,7 +1661,10 @@
       showToast(`⭐ Оплата прошла! Получено +${item.amount} ✨ Осколков`);
     }else if(item.rewardType === 'boost'){
       applyBoost(item.mul, item.sec);
-      showToast(`⭐ Оплата прошла! Активирован буст ×${item.mul} на 30 мин!`);
+      const timeLabel = item.sec >= 3600
+        ? `${Math.round(item.sec / 3600)} ч.`
+        : `${Math.round(item.sec / 60)} мин.`;
+      showToast(`⭐ Оплата прошла! Активирован буст ×${item.mul} на ${timeLabel}`);
     }
     sfxReward();
     triggerHaptic('heavy');
@@ -1938,7 +1986,7 @@
       div.innerHTML = `
         <div class="item-info">
           <div class="item-name">${u.emoji} ${u.name}</div>
-          <div class="item-desc">${u.desc}</div>
+          <div class="item-desc">${u.type === 'auto' ? '+' + fmt(u.power * 3600) + ' в час' : u.desc}</div>
           <div class="item-count">В наличии: ${owned}</div>
         </div>
         <button class="buy-btn" ${canAfford?'':'disabled'}>${fmt(c)} 💎</button>
@@ -2041,7 +2089,7 @@
     const mine = currentMine();
     applyMineTheme(mine);
     manaDisplay.textContent = fmt(state.mana);
-    rateDisplay.textContent = fmt(autoRate());
+    rateDisplay.textContent = fmt(autoRate() * 3600);
     if(shardsDisplay) shardsDisplay.textContent = `${fmt(state.shards || 0)} ✨`;
     clickPowerDisplay.textContent = 'Сила клика: ' + fmt(clickPower());
     if(mineStatusEl) mineStatusEl.textContent = `Добываешь: ${mine.resourceLabel}`;
@@ -2361,6 +2409,28 @@
   const REFERRAL_TARGET = 10;
   const REFERRAL_SHARDS = 15;
 
+  const LEAGUES = [
+    { id:'bronze',  name:'Бронза',   icon:'🥉', min: 0 },
+    { id:'silver',  name:'Серебро',  icon:'🥈', min: 10000 },
+    { id:'gold',    name:'Золото',   icon:'🥇', min: 500000 },
+    { id:'diamond', name:'Алмаз',    icon:'💎', min: 50000000 },
+    { id:'astral',  name:'Астрал',   icon:'👑', min: 5000000000 },
+  ];
+
+  function getLeague(mana){
+    let res = LEAGUES[0];
+    for(const l of LEAGUES){
+      if((mana || 0) >= l.min) res = l;
+    }
+    return res;
+  }
+  function getNextLeague(mana){
+    for(const l of LEAGUES){
+      if((mana || 0) < l.min) return l;
+    }
+    return null;
+  }
+
   let db = null;
   let playerId = null;
   let playerName = 'Игрок';
@@ -2427,23 +2497,50 @@
           const rows = [];
           snap.forEach(child=>{ rows.push({ id: child.key, ...child.val() }); });
           rows.reverse();
+
+          lbTab.innerHTML = '';
+
+          const myLeague = getLeague(state.mana);
+          const nextLeague = getNextLeague(state.mana);
+          const myCard = document.createElement('div');
+          myCard.className = 'my-league-card';
+          const pct = nextLeague ? Math.min(100, Math.floor((state.mana / nextLeague.min) * 100)) : 100;
+          myCard.innerHTML = `
+            <div style="flex:1; min-width:0;">
+              <div class="my-league-title">${myLeague.icon} Твоя лига: ${myLeague.name}</div>
+              <div class="my-league-sub">${nextLeague ? `До лиги «${nextLeague.name}» ${nextLeague.icon}: ${fmt(nextLeague.min - state.mana)} маны` : 'Максимальная лига достигнута!'}</div>
+              <div class="quest-progress" style="margin-top:6px;"><i style="width:${pct}%"></i></div>
+            </div>
+          `;
+          lbTab.appendChild(myCard);
+
           if(rows.length === 0){
-            lbTab.innerHTML = '<div class="lb-empty">Пока никто не добыл маны — будь первым!</div>';
+            const empty = document.createElement('div');
+            empty.className = 'lb-empty';
+            empty.textContent = 'Пока никто не добыл маны — будь первым!';
+            lbTab.appendChild(empty);
             return;
           }
-          lbTab.innerHTML = '';
+
           rows.forEach((r, i)=>{
             const isMe = r.id === playerId;
+            const league = getLeague(r.mana || 0);
             const row = document.createElement('div');
-            row.className = 'lb-row' + (isMe ? ' me' : '');
+            const topClass = i === 0 ? ' top1' : (i === 1 ? ' top2' : (i === 2 ? ' top3' : ''));
+            row.className = 'lb-row' + topClass + (isMe ? ' me' : '');
 
             const rankSpan = document.createElement('span');
             rankSpan.className = 'lb-rank';
-            rankSpan.textContent = String(i + 1);
+            rankSpan.textContent = i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : String(i + 1)));
 
             const nameSpan = document.createElement('span');
             nameSpan.className = 'lb-name';
             nameSpan.textContent = r.name || 'Игрок';
+
+            const leagueTag = document.createElement('span');
+            leagueTag.className = 'lb-league-tag';
+            leagueTag.textContent = league.icon;
+            nameSpan.appendChild(leagueTag);
 
             row.append(rankSpan, nameSpan);
 
