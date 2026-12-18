@@ -2492,7 +2492,7 @@
     }
     lbTab.innerHTML = '<div class="lb-empty">Загрузка рейтинга…</div>';
     try{
-      db.ref('players').orderByChild('mana').limitToLast(10).once('value')
+      db.ref('players').orderByChild('mana').limitToLast(50).once('value')
         .then(snap=>{
           const rows = [];
           snap.forEach(child=>{ rows.push({ id: child.key, ...child.val() }); });
