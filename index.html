@@ -706,6 +706,12 @@
     <p>Покупай наборы за Telegram Stars или обменивай Осколки на мгновенные бустеры</p>
     <div class="store-balance" id="storeBalanceDisplay">Баланс: 0 ✨</div>
 
+    <div style="display:flex; gap:6px; margin-bottom:12px;">
+      <input type="text" id="promoInput" placeholder="Промокод из канала" maxlength="32"
+        style="flex:1; min-width:0; background:rgba(0,0,0,.35); border:1px solid var(--panel-border); border-radius:10px; color:var(--text); padding:9px 10px; font-size:.82rem; text-transform:uppercase; user-select:text; -webkit-user-select:text;">
+      <button class="ref-btn" id="promoBtn" style="padding:9px 12px;">ОК</button>
+    </div>
+
     <div class="store-section-title">⭐ За Telegram Stars</div>
     <div class="store-list" id="starsStoreList"></div>
 
@@ -1829,6 +1835,32 @@
     renderAll();
   }
 
+  let checkingSub = false;
+
+  async function verifyChannelSubscription(q){
+    if(checkingSub) return;
+    checkingSub = true;
+    showToast('⏳ Проверяем подписку на канал…');
+    try{
+      const resp = await fetch(`${BACKEND_URL}/api/check-subscription`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: playerId })
+      });
+      const data = await resp.json();
+      if(data.subscribed){
+        claimQuestReward(q);
+      }else{
+        showToast('❗ Вы ещё не подписаны на @Crystal_miner7');
+      }
+    }catch(e){
+      showToast('Сервер проверки временно недоступен');
+    }finally{
+      checkingSub = false;
+      renderQuests();
+    }
+  }
+
   function openSocialQuest(q){
     if(!state.socialStartedAt) state.socialStartedAt = {};
     if(!state.socialStartedAt[q.id]){
@@ -1848,8 +1880,13 @@
       window.open(q.url, '_blank');
     }
 
-    showToast('⏳ Проверяем выполнение… вернись через 4 сек для награды');
-    setTimeout(()=>{ renderQuests(); updateQuestBadge(); }, 4100);
+    if(q.id === 'sq_our_channel'){
+      showToast('Подпишись на канал и нажми «Проверить»');
+      setTimeout(()=>{ renderQuests(); updateQuestBadge(); }, 1500);
+    }else{
+      showToast('⏳ Проверяем выполнение… вернись через 4 сек для награды');
+      setTimeout(()=>{ renderQuests(); updateQuestBadge(); }, 4100);
+    }
   }
 
   function renderQuests(){
@@ -1897,8 +1934,10 @@
     SOCIAL_QUESTS.forEach(q=>{
       const claimed = !!state.claimedQuests[q.id];
       const startedAt = state.socialStartedAt && state.socialStartedAt[q.id];
-      const readyToClaim = !claimed && startedAt && (Date.now() - startedAt >= 4000);
+      const isChannelQuest = q.id === 'sq_our_channel';
+      const readyToClaim = !claimed && startedAt && (isChannelQuest || (Date.now() - startedAt >= 4000));
       const rewardLabel = q.rewardType === 'shard' ? `+${getQuestRewardAmount(q)} ✨` : `+${fmt(getQuestRewardAmount(q))} 💎`;
+      const btnText = claimed ? 'Готово ✅' : (readyToClaim ? (isChannelQuest ? 'Проверить' : 'Забрать') : 'Перейти');
 
       const row = document.createElement('div');
       row.className = 'item' + (claimed ? ' quest-done' : '');
@@ -1909,13 +1948,17 @@
           <div class="item-count">Награда: ${rewardLabel}</div>
         </div>
         <button class="buy-btn ${claimed ? 'done-btn' : (readyToClaim ? 'claim-btn' : '')}" ${claimed ? 'disabled' : ''}>
-          ${claimed ? 'Готово ✅' : (readyToClaim ? 'Забрать' : 'Перейти')}
+          ${btnText}
         </button>
       `;
       if(!claimed){
         row.querySelector('.buy-btn').addEventListener('click', ()=>{
-          if(readyToClaim) claimQuestReward(q);
-          else openSocialQuest(q);
+          if(readyToClaim){
+            if(isChannelQuest) verifyChannelSubscription(q);
+            else claimQuestReward(q);
+          }else{
+            openSocialQuest(q);
+          }
         });
       }
       container.appendChild(row);
@@ -2282,6 +2325,50 @@
   storeModal.addEventListener('click', (e)=>{
     if(e.target === storeModal) storeModal.classList.remove('open');
   });
+
+  const promoInput = document.getElementById('promoInput');
+  const promoBtn = document.getElementById('promoBtn');
+  if(promoBtn && promoInput){
+    promoBtn.addEventListener('click', async ()=>{
+      const code = promoInput.value.trim().toUpperCase();
+      if(!code){ showToast('Введи промокод'); return; }
+      promoBtn.disabled = true;
+      try{
+        const resp = await fetch(`${BACKEND_URL}/api/redeem-promo`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: playerId, code })
+        });
+        const data = await resp.json();
+        if(!resp.ok || !data.ok){
+          showToast(data.error || 'Не удалось активировать код');
+        }else{
+          const r = data.reward || {};
+          if(r.type === 'shards'){
+            state.shards = (state.shards || 0) + (r.amount || 0);
+            showToast(`🎁 Промокод активирован! +${r.amount} ✨`);
+          }else if(r.type === 'mana'){
+            gain(r.amount || 0, false);
+            showToast(`🎁 Промокод активирован! +${fmt(r.amount)} маны`);
+          }else if(r.type === 'boost'){
+            applyBoost(r.mul || 2, r.sec || 1800);
+            showToast(`🎁 Промокод активирован! Буст ×${r.mul} на ${Math.round((r.sec || 1800)/60)} мин.`);
+          }
+          promoInput.value = '';
+          sfxReward();
+          triggerHaptic('heavy');
+          save(true);
+          pushScore(true);
+          renderAll();
+          renderStoreModal();
+        }
+      }catch(e){
+        showToast('Сервер временно недоступен');
+      }finally{
+        promoBtn.disabled = false;
+      }
+    });
+  }
 
   const lbTab = document.getElementById('lbTab');
   const refTab = document.getElementById('refTab');
