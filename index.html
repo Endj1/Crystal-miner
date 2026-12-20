@@ -2673,6 +2673,7 @@
       db.ref('players/' + playerId).update({
         name: playerName.slice(0, 32),
         mana: Math.floor(state.mana),
+        lifetimeEarned: Math.floor(state.lifetimeEarned || 0),
         shards: Math.floor(state.shards || 0),
         updatedAt: now
       });
@@ -2687,23 +2688,28 @@
     }
     lbTab.innerHTML = '<div class="lb-empty">Загрузка рейтинга…</div>';
     try{
-      db.ref('players').orderByChild('mana').limitToLast(50).once('value')
+      db.ref('players').orderByChild('lifetimeEarned').limitToLast(50).once('value')
         .then(snap=>{
           const rows = [];
-          snap.forEach(child=>{ rows.push({ id: child.key, ...child.val() }); });
-          rows.reverse();
+          snap.forEach(child=>{
+            const val = child.val() || {};
+            const score = typeof val.lifetimeEarned === 'number' ? val.lifetimeEarned : (val.mana || 0);
+            rows.push({ id: child.key, ...val, score });
+          });
+          rows.sort((a, b) => (b.score || 0) - (a.score || 0));
 
           lbTab.innerHTML = '';
 
-          const myLeague = getLeague(state.mana);
-          const nextLeague = getNextLeague(state.mana);
+          const myTotal = Math.floor(state.lifetimeEarned || 0);
+          const myLeague = getLeague(myTotal);
+          const nextLeague = getNextLeague(myTotal);
           const myCard = document.createElement('div');
           myCard.className = 'my-league-card';
-          const pct = nextLeague ? Math.min(100, Math.floor((state.mana / nextLeague.min) * 100)) : 100;
+          const pct = nextLeague ? Math.min(100, Math.floor((myTotal / nextLeague.min) * 100)) : 100;
           myCard.innerHTML = `
             <div style="flex:1; min-width:0;">
               <div class="my-league-title">${myLeague.icon} Твоя лига: ${myLeague.name}</div>
-              <div class="my-league-sub">${nextLeague ? `До лиги «${nextLeague.name}» ${nextLeague.icon}: ${fmt(nextLeague.min - state.mana)} маны` : 'Максимальная лига достигнута!'}</div>
+              <div class="my-league-sub">Добыто за всё время: ${fmt(myTotal)} маны${nextLeague ? ` • До «${nextLeague.name}» ${nextLeague.icon}: ${fmt(Math.max(0, nextLeague.min - myTotal))}` : ' • Максимальная лига!'}</div>
               <div class="quest-progress" style="margin-top:6px;"><i style="width:${pct}%"></i></div>
             </div>
           `;
@@ -2719,7 +2725,8 @@
 
           rows.forEach((r, i)=>{
             const isMe = r.id === playerId;
-            const league = getLeague(r.mana || 0);
+            const totalMana = r.score || 0;
+            const league = getLeague(totalMana);
             const row = document.createElement('div');
             const topClass = i === 0 ? ' top1' : (i === 1 ? ' top2' : (i === 2 ? ' top3' : ''));
             row.className = 'lb-row' + topClass + (isMe ? ' me' : '');
@@ -2748,7 +2755,7 @@
 
             const manaSpan = document.createElement('span');
             manaSpan.className = 'lb-mana';
-            manaSpan.textContent = fmt(r.mana || 0);
+            manaSpan.textContent = fmt(totalMana);
             row.appendChild(manaSpan);
 
             lbTab.appendChild(row);
