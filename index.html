@@ -77,7 +77,7 @@
   }
 
   /* =========================================================================
-     БОКОВОЙ ДОК СЛЕВА (КОЛЕСО + МАГАЗИН)
+     БОКОВОЙ ДОК СЛЕВА (КОЛЕСО + МАГАЗИН + КОТЁЛ + РЕЙД)
      ========================================================================= */
   .side-dock{
     position:fixed;
@@ -566,6 +566,51 @@
     z-index:5; pointer-events:none;
     filter:drop-shadow(0 4px 6px rgba(0,0,0,0.45));
   }
+
+  /* === Котёл и Рейд-боссы === */
+  .cm-bar{
+    display:flex; justify-content:space-between; align-items:center; gap:6px;
+    background:rgba(0,0,0,.35); border:1px solid var(--panel-border);
+    border-radius:10px; padding:8px 12px; font-size:.8rem; margin-bottom:10px;
+  }
+  .cm-bar b{ color:var(--gold); }
+  .cauldron-box{
+    text-align:center; padding:13px; border-radius:14px;
+    background:rgba(155, 107, 255, 0.14);
+    border:1px dashed var(--accent);
+    margin-bottom:12px;
+  }
+  .cauldron-timer{
+    font-size:1.35rem; font-weight:800; color:var(--gold); margin:5px 0 8px;
+  }
+  .raid-hp-wrap{
+    width:100%; height:14px; background:rgba(0,0,0,.45);
+    border-radius:99px; overflow:hidden; margin:8px 0 4px;
+    border:1px solid rgba(255,255,255,.12);
+  }
+  .raid-hp-fill{
+    height:100%; background:linear-gradient(90deg, #ff5d7a, #ff9f4d);
+    transition: width .25s ease;
+  }
+  .raid-boss-area{
+    text-align:center; padding:14px 10px; border-radius:14px;
+    background:radial-gradient(circle at center, rgba(255,93,122,0.22), rgba(15,11,30,0.45));
+    border:1px solid rgba(255,93,122,0.4); margin:10px 0 12px;
+  }
+  .raid-boss-btn{
+    font-size:62px; background:none; border:none; cursor:pointer;
+    transition: transform .07s ease; user-select:none;
+  }
+  .raid-boss-btn:active{ transform:scale(.86); }
+  .raid-top{
+    margin-top:12px; background:rgba(0,0,0,.3); border:1px solid var(--panel-border);
+    border-radius:12px; padding:10px 12px; font-size:.8rem; text-align:left;
+  }
+  .raid-top-row{
+    display:flex; justify-content:space-between; padding:4px 0;
+    border-bottom:1px solid rgba(255,255,255,.07);
+  }
+  .raid-top-row:last-child{ border-bottom:none; }
 </style>
 </head>
 <body>
@@ -596,7 +641,7 @@
   </div>
 </header>
 
-<!-- Левый боковой док: Колесо Фортуны + Магазин -->
+<!-- Левый боковой док: Колесо Фортуны + Магазин + Котёл + Рейд -->
 <aside class="side-dock" aria-label="Быстрые бонусы">
   <button class="dock-btn" id="wheelBtn" aria-label="Колесо Фортуны">
     <span class="dock-dot" id="wheelDockDot" style="display:none;"></span>
@@ -606,6 +651,14 @@
   <button class="dock-btn" id="storeBtn" aria-label="Магазин">
     <span class="dock-icon">🛒</span>
     <span class="dock-label">Магазин</span>
+  </button>
+  <button class="dock-btn" id="cauldronBtn" aria-label="Котёл">
+    <span class="dock-icon">🧪</span>
+    <span class="dock-label">Котёл</span>
+  </button>
+  <button class="dock-btn" id="raidBtn" aria-label="Рейд">
+    <span class="dock-icon">⚔️</span>
+    <span class="dock-label">Рейд</span>
   </button>
 </aside>
 
@@ -717,6 +770,61 @@
 
     <div class="store-section-title" style="margin-top:14px;">✨ За Осколки Вечности</div>
     <div class="store-list" id="storeList"></div>
+  </div>
+</div>
+
+<!-- Модалка Алхимического котла -->
+<div class="modal-backdrop" id="cauldronModal">
+  <div class="modal-card">
+    <button class="modal-close" id="closeCauldronBtn">✕</button>
+    <h3>🧪 Алхимический котёл</h3>
+    <p>Вари эликсиры, Осколки и билеты в рейд из маны и реагентов</p>
+    <div class="cm-bar">
+      <span>🔥 Пепел: <b id="cmAsh">0</b></span>
+      <span>❄️ Лёд: <b id="cmIce">0</b></span>
+      <span>🎟 Билеты: <b id="cmTickets">3</b></span>
+    </div>
+    <div class="cauldron-box">
+      <div style="font-size:38px;">🫧</div>
+      <div id="cauldronStatusText" style="font-size:.85rem; color:var(--text);">Котёл пуст — выбери рецепт</div>
+      <div id="cauldronTimer" class="cauldron-timer"></div>
+      <button id="cauldronActionBtn" class="prestige-btn" style="display:none;"></button>
+    </div>
+    <div class="store-list" id="cauldronRecipes"></div>
+  </div>
+</div>
+
+<!-- Модалка Рейд-боссов глубин -->
+<div class="modal-backdrop" id="raidModal">
+  <div class="modal-card">
+    <button class="modal-close" id="closeRaidBtn">✕</button>
+    <h3>⚔️ Рейд глубин</h3>
+    <div class="cm-bar">
+      <span id="raidBossTitle">Загрузка…</span>
+      <span id="raidTimeLeft">--:--</span>
+    </div>
+    <div class="raid-hp-wrap">
+      <div id="raidHpFill" class="raid-hp-fill" style="width:100%;"></div>
+    </div>
+    <div style="font-size:.78rem; color:var(--sub);">HP: <b id="raidHpText" style="color:var(--text);">0 / 0</b></div>
+
+    <div class="raid-boss-area">
+      <button id="raidBossBtn" class="raid-boss-btn" type="button">👹</button>
+      <div id="raidFightInfo" style="font-size:.82rem; color:var(--gold); margin-top:4px;">
+        Нажми «Начать бой», чтобы атаковать 30 сек
+      </div>
+      <div style="font-size:.76rem; color:var(--sub); margin-top:4px;">
+        Твой урон: <b id="raidMyDmg" style="color:var(--accent2);">0</b> • Попытки: <b id="raidTickets" style="color:var(--gold);">3</b>
+      </div>
+    </div>
+
+    <button id="raidStartBtn" class="prestige-btn">НАЧАТЬ БОЙ (30 СЕК)</button>
+    <button id="raidClaimBtn" class="prestige-btn secondary" style="display:none;">ЗАБРАТЬ СУНДУК 🎁</button>
+
+    <div class="raid-top">
+      <div style="font-weight:700; color:var(--gold); margin-bottom:6px;">🏆 Топ урона</div>
+      <div id="raidLeaderboard">Загрузка…</div>
+    </div>
   </div>
 </div>
 
@@ -2746,6 +2854,319 @@
       }).catch(()=>{});
     }catch(e){}
   }
+
+  // =========================================================================
+  // АЛХИМИЧЕСКИЙ КОТЁЛ И РЕЙД-БОССЫ ГЛУБИН
+  // =========================================================================
+  function ensureExtraState(){
+    if(typeof state.ash !== 'number') state.ash = 0;
+    if(typeof state.ice !== 'number') state.ice = 0;
+    if(typeof state.raidTickets !== 'number') state.raidTickets = 3;
+    const today = todayKey();
+    if(state.raidTicketDate !== today){
+      state.raidTicketDate = today;
+      state.raidTickets = Math.max(state.raidTickets, 3);
+    }
+    if(state.cauldron === undefined) state.cauldron = null;
+  }
+
+  const CAULDRON_RECIPES = [
+    { id:'drill_elixir', name:'⚡ Эликсир бурения', desc:'×2 к добыче на 30 мин', costMana:50000, costAsh:1, costIce:0, durationSec:30*60, speedupShards:1 },
+    { id:'raw_crystal', name:'💎 Сырой кристалл', desc:'+1..3 ✨ Осколка', costMana:250000, costAsh:0, costIce:1, durationSec:2*3600, speedupShards:2 },
+    { id:'raid_ticket', name:'🎟 Билет в рейд', desc:'+1 попытка на босса', costMana:30000, costAsh:0, costIce:0, durationSec:15*60, speedupShards:1 },
+  ];
+
+  const cauldronModal = document.getElementById('cauldronModal');
+  let cauldronInterval = null;
+
+  function renderCauldron(){
+    ensureExtraState();
+    document.getElementById('cmAsh').textContent = state.ash;
+    document.getElementById('cmIce').textContent = state.ice;
+    document.getElementById('cmTickets').textContent = state.raidTickets;
+
+    const statusText = document.getElementById('cauldronStatusText');
+    const timerEl = document.getElementById('cauldronTimer');
+    const actionBtn = document.getElementById('cauldronActionBtn');
+    const act = state.cauldron;
+
+    if(act){
+      const r = CAULDRON_RECIPES.find(x => x.id === act.recipeId);
+      const left = act.finishAt - Date.now();
+      if(left <= 0){
+        statusText.textContent = `Готово: ${r.name}`;
+        timerEl.textContent = '00:00';
+        actionBtn.style.display = 'block';
+        actionBtn.textContent = 'ЗАБРАТЬ НАГРАДУ 🎁';
+        actionBtn.onclick = claimCauldron;
+      }else{
+        statusText.textContent = `Варится: ${r.name}`;
+        timerEl.textContent = formatDuration(left);
+        actionBtn.style.display = 'block';
+        actionBtn.textContent = `УСКОРИТЬ (${r.speedupShards} ✨)`;
+        actionBtn.onclick = ()=>{
+          if((state.shards || 0) < r.speedupShards){ showToast('Недостаточно ✨ Осколков'); return; }
+          state.shards -= r.speedupShards;
+          state.cauldron.finishAt = Date.now();
+          sfxBuy();
+          save(true);
+          renderAll();
+          renderCauldron();
+        };
+      }
+    }else{
+      statusText.textContent = 'Котёл пуст — выбери рецепт ниже';
+      timerEl.textContent = '';
+      actionBtn.style.display = 'none';
+    }
+
+    const list = document.getElementById('cauldronRecipes');
+    list.innerHTML = '';
+    CAULDRON_RECIPES.forEach(r=>{
+      const req = [
+        `${fmt(r.costMana)} 💎`,
+        r.costAsh ? `${r.costAsh} 🔥` : '',
+        r.costIce ? `${r.costIce} ❄️` : ''
+      ].filter(Boolean).join(' + ');
+      const row = document.createElement('div');
+      row.className = 'store-item';
+      row.innerHTML = `
+        <div class="item-info">
+          <div class="item-name">${r.name}</div>
+          <div class="item-desc">${r.desc} • ${req} • ${Math.round(r.durationSec/60)} мин</div>
+        </div>
+        <button class="buy-btn" ${act ? 'disabled' : ''}>Сварить</button>
+      `;
+      row.querySelector('.buy-btn').addEventListener('click', ()=>startCauldron(r));
+      list.appendChild(row);
+    });
+  }
+
+  function startCauldron(r){
+    ensureExtraState();
+    if(state.cauldron) return;
+    if(state.mana < r.costMana){ showToast('Недостаточно маны!'); return; }
+    if(state.ash < r.costAsh){ showToast('Нужно больше 🔥 Пепла (добывается в Рейде)'); return; }
+    if(state.ice < r.costIce){ showToast('Нужно больше ❄️ Льда (добывается в Рейде)'); return; }
+
+    state.mana -= r.costMana;
+    state.ash -= r.costAsh;
+    state.ice -= r.costIce;
+    state.cauldron = { recipeId: r.id, finishAt: Date.now() + r.durationSec * 1000 };
+    sfxBuy();
+    triggerHaptic('medium');
+    save(true);
+    renderAll();
+    renderCauldron();
+  }
+
+  function claimCauldron(){
+    if(!state.cauldron || Date.now() < state.cauldron.finishAt) return;
+    const id = state.cauldron.recipeId;
+    state.cauldron = null;
+
+    if(id === 'drill_elixir'){
+      applyBoost(2, 30 * 60);
+      showToast('⚡ Эликсир готов! Буст ×2 на 30 минут');
+    }else if(id === 'raw_crystal'){
+      const gainShards = Math.floor(Math.random() * 3) + 1;
+      state.shards = (state.shards || 0) + gainShards;
+      showToast(`💎 Сырой кристалл готов! +${gainShards} ✨`);
+    }else if(id === 'raid_ticket'){
+      state.raidTickets = (state.raidTickets || 0) + 1;
+      showToast('🎟 Готово! +1 билет в рейд');
+    }
+
+    sfxReward();
+    triggerHaptic('heavy');
+    save(true);
+    pushScore(true);
+    renderAll();
+    renderCauldron();
+  }
+
+  document.getElementById('cauldronBtn').addEventListener('click', ()=>{
+    renderCauldron();
+    cauldronModal.classList.add('open');
+    if(!cauldronInterval) cauldronInterval = setInterval(renderCauldron, 1000);
+  });
+  document.getElementById('closeCauldronBtn').addEventListener('click', ()=>{
+    cauldronModal.classList.remove('open');
+    clearInterval(cauldronInterval); cauldronInterval = null;
+  });
+  cauldronModal.addEventListener('click', (e)=>{
+    if(e.target === cauldronModal){
+      cauldronModal.classList.remove('open');
+      clearInterval(cauldronInterval); cauldronInterval = null;
+    }
+  });
+
+  // --- РЕЙД-БОССЫ ---
+  const raidModal = document.getElementById('raidModal');
+  let raidData = null;
+  let raidFightActive = false;
+  let raidFightLeft = 0;
+  let raidSessionDamage = 0;
+  let raidFightTimer = null;
+
+  function renderRaid(){
+    ensureExtraState();
+    document.getElementById('raidTickets').textContent = state.raidTickets;
+    if(!raidData) return;
+
+    document.getElementById('raidBossTitle').textContent = `${raidData.name} (Ур.${raidData.level})`;
+    document.getElementById('raidTimeLeft').textContent = formatDuration(raidData.endsAt * 1000 - Date.now());
+    const pct = Math.max(0, Math.min(100, (raidData.hp / raidData.maxHp) * 100));
+    document.getElementById('raidHpFill').style.width = `${pct}%`;
+    document.getElementById('raidHpText').textContent = `${fmt(raidData.hp)} / ${fmt(raidData.maxHp)}`;
+    document.getElementById('raidMyDmg').textContent = fmt(raidData.myDamage || 0);
+
+    const startBtn = document.getElementById('raidStartBtn');
+    const claimBtn = document.getElementById('raidClaimBtn');
+
+    if(raidData.defeated){
+      startBtn.style.display = 'none';
+      claimBtn.style.display = (raidData.myDamage > 0 && !raidData.claimed) ? 'block' : 'none';
+      document.getElementById('raidFightInfo').textContent = raidData.claimed
+        ? '✅ Награда получена — ждём следующего босса!'
+        : '🎉 Босс повержен! Забери сундук!';
+    }else{
+      startBtn.style.display = 'block';
+      claimBtn.style.display = 'none';
+      if(!raidFightActive){
+        startBtn.disabled = state.raidTickets <= 0;
+        startBtn.textContent = state.raidTickets > 0 ? 'НАЧАТЬ БОЙ (30 СЕК)' : 'НЕТ БИЛЕТОВ (СВАРИ В КОТЛЕ)';
+      }
+    }
+
+    const lb = raidData.leaderboard || [];
+    const lbEl = document.getElementById('raidLeaderboard');
+    lbEl.innerHTML = lb.length
+      ? lb.map((r, i)=>`<div class="raid-top-row"><span>${i+1}. ${r.name}</span><b>${fmt(r.damage)} dmg</b></div>`).join('')
+      : '<div style="color:var(--sub);">Пока никто не атаковал босса</div>';
+  }
+
+  async function loadRaidStatus(){
+    try{
+      const resp = await fetch(`${BACKEND_URL}/api/raid/status?uid=${encodeURIComponent(playerId)}`);
+      const data = await resp.json();
+      if(data.ok){
+        raidData = data;
+        renderRaid();
+      }else{
+        document.getElementById('raidBossTitle').textContent = 'Ошибка загрузки';
+      }
+    }catch(e){
+      document.getElementById('raidBossTitle').textContent = 'Сервер просыпается…';
+    }
+  }
+
+  function finishRaidFight(){
+    clearInterval(raidFightTimer);
+    raidFightActive = false;
+    const dmg = raidSessionDamage;
+    raidSessionDamage = 0;
+    if(dmg <= 0){ renderRaid(); return; }
+
+    document.getElementById('raidFightInfo').textContent = `Отправка урона (${fmt(dmg)})…`;
+    fetch(`${BACKEND_URL}/api/raid/hit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uid: playerId, name: playerName, damage: Math.floor(dmg) })
+    })
+    .then(r => r.json())
+    .then(out=>{
+      if(out.ok){
+        showToast(`⚔️ Нанесено ${fmt(dmg)} урона!`);
+        loadRaidStatus();
+      }else{
+        showToast(out.error || 'Ошибка отправки урона');
+        renderRaid();
+      }
+    })
+    .catch(()=>{
+      showToast('Сервер рейда временно недоступен');
+      renderRaid();
+    });
+  }
+
+  document.getElementById('raidStartBtn').addEventListener('click', ()=>{
+    ensureExtraState();
+    if(!raidData || raidData.defeated || raidFightActive) return;
+    if(state.raidTickets <= 0){ showToast('Нет билетов! Свари билет в Котле'); return; }
+
+    state.raidTickets -= 1;
+    save(true);
+    raidFightActive = true;
+    raidFightLeft = 30;
+    raidSessionDamage = 0;
+
+    const btn = document.getElementById('raidStartBtn');
+    btn.disabled = true;
+    btn.textContent = `БОЙ: ${raidFightLeft} СЕК`;
+    document.getElementById('raidTickets').textContent = state.raidTickets;
+
+    raidFightTimer = setInterval(()=>{
+      raidFightLeft -= 1;
+      btn.textContent = `БОЙ: ${raidFightLeft} СЕК`;
+      document.getElementById('raidFightInfo').textContent = `Урон за бой: ${fmt(raidSessionDamage)}`;
+      if(raidFightLeft <= 0) finishRaidFight();
+    }, 1000);
+  });
+
+  document.getElementById('raidBossBtn').addEventListener('pointerdown', (e)=>{
+    e.preventDefault();
+    if(!raidFightActive) return;
+    const hit = Math.max(10, Math.floor(clickPower()));
+    raidSessionDamage += hit;
+    sfxClick(false);
+    triggerHaptic('light');
+    document.getElementById('raidFightInfo').textContent = `Урон за бой: ${fmt(raidSessionDamage)}`;
+  });
+
+  document.getElementById('raidClaimBtn').addEventListener('click', async ()=>{
+    try{
+      const resp = await fetch(`${BACKEND_URL}/api/raid/claim`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: playerId })
+      });
+      const out = await resp.json();
+      if(!out.ok){ showToast(out.error || 'Не удалось забрать сундук'); return; }
+
+      ensureExtraState();
+      gain(out.rewardMana || 0, false);
+      state.ash += out.rewardAsh || 0;
+      state.ice += out.rewardIce || 0;
+      if(out.rewardShards) state.shards = (state.shards || 0) + out.rewardShards;
+      sfxReward();
+      triggerHaptic('heavy');
+      showToast(`🏆 Место #${out.rank}! +${fmt(out.rewardMana)} 💎, +${out.rewardAsh} 🔥, +${out.rewardIce} ❄️` + (out.rewardShards ? `, +${out.rewardShards} ✨` : ''));
+      save(true);
+      pushScore(true);
+      renderAll();
+      loadRaidStatus();
+    }catch(e){
+      showToast('Ошибка связи с сервером');
+    }
+  });
+
+  document.getElementById('raidBtn').addEventListener('click', ()=>{
+    ensureExtraState();
+    raidModal.classList.add('open');
+    renderRaid();
+    loadRaidStatus();
+  });
+  document.getElementById('closeRaidBtn').addEventListener('click', ()=>{
+    raidModal.classList.remove('open');
+    if(raidFightActive) finishRaidFight();
+  });
+  raidModal.addEventListener('click', (e)=>{
+    if(e.target === raidModal){
+      raidModal.classList.remove('open');
+      if(raidFightActive) finishRaidFight();
+    }
+  });
 
   function initTelegram(){
     try{
