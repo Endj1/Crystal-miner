@@ -76,9 +76,6 @@
     animation: pulse 1.6s infinite;
   }
 
-  /* =========================================================================
-     БОКОВОЙ ДОК СЛЕВА (КОЛЕСО + МАГАЗИН + КОТЁЛ + РЕЙД)
-     ========================================================================= */
   .side-dock{
     position:fixed;
     left:0;
@@ -131,9 +128,6 @@
     align-items:center; padding:6px 14px 24px; max-width:480px; margin:0 auto; width:100%;
   }
 
-  /* =========================================================================
-     КАРУСЕЛЬ ЭТАПОВ (5 ГЛУБИН)
-     ========================================================================= */
   .carousel-shell{
     width:100%;
     position:relative;
@@ -421,7 +415,6 @@
   .ref-stat{ display:flex; justify-content:space-between; font-size:.85rem; color:var(--sub); margin-top:10px; }
   .ref-stat b{ color:var(--gold); }
 
-  /* Модалки */
   .modal-backdrop{
     position:fixed; inset:0; z-index:45; background:rgba(8,5,18,.86);
     display:none; align-items:center; justify-content:center; padding:16px;
@@ -452,7 +445,6 @@
   .streak-day.day7{ grid-column: span 2; }
   .streak-day b{ display:block; font-size:.82rem; margin-top:3px; }
 
-  /* Магазин (модалка) */
   .store-balance{
     display:inline-block;
     background:rgba(255, 209, 102, 0.14);
@@ -496,7 +488,6 @@
   .store-item .item-name{ font-size:.88rem; }
   .store-item .item-desc{ font-size:.74rem; }
 
-  /* Колесо Фортуны */
   .wheel-wrap{
     position:relative; width:246px; height:246px; margin:6px auto 14px;
     display:flex; align-items:center; justify-content:center;
@@ -524,7 +515,6 @@
   }
   .wheel-timer{ font-size:.8rem; color:var(--accent2); margin-bottom:8px; font-weight:600; }
 
-  /* Новогодний стиль */
   .ny-garland{
     position:fixed; top:env(safe-area-inset-top,0px); left:0; right:0;
     height:18px; z-index:25; pointer-events:none;
@@ -567,7 +557,6 @@
     filter:drop-shadow(0 4px 6px rgba(0,0,0,0.45));
   }
 
-  /* === Котёл и Рейд-боссы === */
   .cm-bar{
     display:flex; justify-content:space-between; align-items:center; gap:6px;
     background:rgba(0,0,0,.35); border:1px solid var(--panel-border);
@@ -641,7 +630,6 @@
   </div>
 </header>
 
-<!-- Левый боковой док: Колесо Фортуны + Магазин + Котёл + Рейд -->
 <aside class="side-dock" aria-label="Быстрые бонусы">
   <button class="dock-btn" id="wheelBtn" aria-label="Колесо Фортуны">
     <span class="dock-dot" id="wheelDockDot" style="display:none;"></span>
@@ -663,7 +651,6 @@
 </aside>
 
 <main>
-  <!-- Карусель 5 этапов (глубин) -->
   <div class="carousel-shell">
     <div class="carousel-row">
       <button class="nav-arrow" id="prevMineBtn" aria-label="Предыдущий этап">‹</button>
@@ -723,7 +710,6 @@
   </div>
 </main>
 
-<!-- Модалка ежедневного бонуса -->
 <div class="modal-backdrop" id="dailyModal">
   <div class="modal-card">
     <button class="modal-close" id="closeDailyBtn">✕</button>
@@ -734,7 +720,6 @@
   </div>
 </div>
 
-<!-- Модалка Колеса Фортуны -->
 <div class="modal-backdrop" id="wheelModal">
   <div class="modal-card">
     <button class="modal-close" id="closeWheelBtn">✕</button>
@@ -751,7 +736,6 @@
   </div>
 </div>
 
-<!-- Модалка Магазина -->
 <div class="modal-backdrop" id="storeModal">
   <div class="modal-card">
     <button class="modal-close" id="closeStoreBtn">✕</button>
@@ -773,7 +757,6 @@
   </div>
 </div>
 
-<!-- Модалка Алхимического котла -->
 <div class="modal-backdrop" id="cauldronModal">
   <div class="modal-card">
     <button class="modal-close" id="closeCauldronBtn">✕</button>
@@ -794,7 +777,6 @@
   </div>
 </div>
 
-<!-- Модалка Рейд-боссов глубин -->
 <div class="modal-backdrop" id="raidModal">
   <div class="modal-card">
     <button class="modal-close" id="closeRaidBtn">✕</button>
@@ -837,6 +819,15 @@
   const GAME_VERSION = 7;
   const CHANNEL_URL = 'https://t.me/Crystal_miner7';
   const BACKEND_URL = 'https://crystal-miner-bot.onrender.com';
+
+  function getInitData(){
+    try{
+      const tg = window.Telegram && window.Telegram.WebApp;
+      return (tg && tg.initData) ? tg.initData : '';
+    }catch(e){
+      return '';
+    }
+  }
 
   const MINES = [
     {
@@ -1423,9 +1414,6 @@
     return `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
   }
 
-  // =========================================================================
-  // КАРУСЕЛЬ ГЛУБИН (СВАЙП + СТРЕЛКИ + ТОЧКИ)
-  // =========================================================================
   let isProgrammaticScroll = false;
   let scrollEndTimer = null;
 
@@ -1536,9 +1524,6 @@
     requestAnimationFrame(()=>scrollToMineCard(state.mineIndex, false));
   }
 
-  // =========================================================================
-  // ЕЖЕДНЕВНАЯ СЕРИЯ
-  // =========================================================================
   function todayKey(){
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1594,9 +1579,6 @@
     document.getElementById('dailyModal').classList.remove('open');
   }
 
-  // =========================================================================
-  // КОЛЕСО ФОРТУНЫ
-  // =========================================================================
   let wheelRotation = 0;
   let isWheelSpinning = false;
 
@@ -1758,9 +1740,6 @@
     }, 4250);
   }
 
-  // =========================================================================
-  // МАГАЗИН ХРАНИТЕЛЯ (TELEGRAM STARS + ОСКОЛКИ)
-  // =========================================================================
   let isInvoiceOpening = false;
 
   function getStoreItemReward(item){
@@ -1898,9 +1877,6 @@
     renderStoreModal();
   }
 
-  // =========================================================================
-  // ЛОГИКА ВКЛАДКИ «ЗАДАНИЯ»
-  // =========================================================================
   function getQuestRewardAmount(q){
     if(q.rewardType === 'shard') return q.shards || 1;
     const baseRate = autoRate() / activeBoostMultiplier();
@@ -2109,9 +2085,6 @@
     if(dot) dot.style.display = hasClaimableQuests() ? 'block' : 'none';
   }
 
-  // =========================================================================
-  // ОТРИСОВКА ИНТЕРФЕЙСА
-  // =========================================================================
   const manaDisplay = document.getElementById('manaDisplay');
   const rateDisplay = document.getElementById('rateDisplay');
   const shardsDisplay = document.getElementById('shardsDisplay');
@@ -2445,7 +2418,7 @@
         const resp = await fetch(`${BACKEND_URL}/api/redeem-promo`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ user_id: playerId, code })
+          body: JSON.stringify({ initData: getInitData(), code })
         });
         const data = await resp.json();
         if(!resp.ok || !data.ok){
@@ -2602,7 +2575,6 @@
   const BOT_USERNAME = 'Crystal_miner_game_bot';
   const APP_SHORT_NAME = 'crystal_miner';
   const REFERRAL_TARGET = 10;
-  const REFERRAL_SHARDS = 15;
 
   const LEAGUES = [
     { id:'bronze',  name:'Бронза',   icon:'🥉', min: 0 },
@@ -2665,18 +2637,22 @@
 
   let lastPush = 0;
   function pushScore(force){
-    if(!fbReady || !playerId) return;
+    const initData = getInitData();
+    if(!initData) return;
     const now = Date.now();
     if(!force && now - lastPush < 12000) return;
     lastPush = now;
     try{
-      db.ref('players/' + playerId).update({
-        name: playerName.slice(0, 32),
-        mana: Math.floor(state.mana),
-        lifetimeEarned: Math.floor(state.lifetimeEarned || 0),
-        shards: Math.floor(state.shards || 0),
-        updatedAt: now
-      });
+      fetch(`${BACKEND_URL}/api/player/sync`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          initData,
+          mana: Math.floor(state.mana),
+          lifetimeEarned: Math.floor(state.lifetimeEarned || 0),
+          shards: Math.floor(state.shards || 0)
+        })
+      }).catch(()=>{});
     }catch(e){}
   }
 
@@ -2814,7 +2790,8 @@
   }
 
   function handleReferralOnFirstLaunch(){
-    if(!fbReady || !playerId) return;
+    const initData = getInitData();
+    if(!initData) return;
     try{
       const tg = window.Telegram && window.Telegram.WebApp;
       const startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
@@ -2822,40 +2799,33 @@
         state.referralProcessed = true;
         save(true);
         showToast('🤝 Вы перешли по приглашению друга!');
-        const inviterRef = db.ref('players/' + startParam);
-        inviterRef.child('referralCount').transaction(cur => (cur || 0) + 1, (err, committed, snap) => {
-          if(committed && snap){
-            const newCount = snap.val() || 0;
-            if(newCount >= REFERRAL_TARGET){
-              inviterRef.child('ref10Rewarded').transaction(rewarded => {
-                if(rewarded) return;
-                return true;
-              }, (e2, comm2) => {
-                if(comm2){
-                  inviterRef.child('pendingShards').transaction(cur => (cur || 0) + REFERRAL_SHARDS);
-                }
-              });
-            }
-          }
-        });
+        fetch(`${BACKEND_URL}/api/referral/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ initData, inviter_id: String(startParam) })
+        }).catch(()=>{});
       }
     }catch(e){}
   }
 
   function checkPendingBonus(){
-    if(!fbReady || !playerId) return;
+    const initData = getInitData();
+    if(!initData) return;
     try{
-      const shardRef = db.ref('players/' + playerId + '/pendingShards');
-      shardRef.once('value').then(snap=>{
-        const amount = snap.val();
-        if(amount && amount > 0){
-          state.shards = (state.shards || 0) + amount;
+      fetch(`${BACKEND_URL}/api/referral/claim`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData })
+      })
+      .then(r => r.json())
+      .then(data => {
+        if(data && data.ok && data.shards && data.shards > 0){
+          state.shards = (state.shards || 0) + data.shards;
           sfxReward();
-          showToast(`🎉 Награда за приглашение 10 друзей! +${amount} ✨ Осколков!`);
+          showToast(`🎉 Награда за приглашение 10 друзей! +${data.shards} ✨ Осколков!`);
           renderTop();
           save(true);
           pushScore(true);
-          shardRef.set(0);
           renderReferralCard();
         }
       }).catch(()=>{});
@@ -3008,7 +2978,6 @@
     }
   });
 
-  // --- РЕЙД-БОССЫ ---
   const raidModal = document.getElementById('raidModal');
   let raidData = null;
   let raidFightActive = false;
@@ -3079,7 +3048,7 @@
     fetch(`${BACKEND_URL}/api/raid/hit`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ uid: playerId, name: playerName, damage: Math.floor(dmg) })
+      body: JSON.stringify({ initData: getInitData(), damage: Math.floor(dmg) })
     })
     .then(r => r.json())
     .then(out=>{
@@ -3136,7 +3105,7 @@
       const resp = await fetch(`${BACKEND_URL}/api/raid/claim`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ uid: playerId })
+        body: JSON.stringify({ initData: getInitData() })
       });
       const out = await resp.json();
       if(!out.ok){ showToast(out.error || 'Не удалось забрать сундук'); return; }
